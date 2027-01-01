@@ -40,6 +40,8 @@ async function RegisterForm({ searchParams }: { searchParams: Promise<{ plan?: s
           passwordHint: t("fields.passwordHint"),
           showPassword: t("fields.showPassword"),
           hidePassword: t("fields.hidePassword"),
+          google: t("social.google"),
+          or: t("social.or"),
         }}
       />
     </>

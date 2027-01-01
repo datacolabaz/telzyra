@@ -13,5 +13,11 @@
   "auth.forbidden": "Bu əməliyyat üçün icazəniz yoxdur.",
   "invalid": "Bu sahəni yoxlayın: daxil edilən dəyər düzgün deyil.",
   "invalid_json": "Bu sahəni yoxlayın: daxil edilən dəyər düzgün deyil.",
-  "not_found": "Axtardığınız element tapılmadı."
+  "not_found": "Axtardığınız element tapılmadı.",
+  "google_denied": "Google ilə giriş ləğv edildi.",
+  "google_invalid_state": "Google giriş linkinin vaxtı bitib və ya başqa brauzerdə açılıb. Yenidən cəhd edin.",
+  "google_exchange_failed": "Google ilə giriş alınmadı. Yenidən cəhd edin.",
+  "google_email_unverified": "Google e-poçt ünvanınız təsdiqlənməyib, ona görə onunla daxil olmaq mümkün deyil.",
+  "google_unavailable": "Google ilə giriş hazırda əlçatan deyil.",
+  "google_no_workspace": "Hesabınızın iş sahəsi yoxdur. Dəstək ilə əlaqə saxlayın."
 }

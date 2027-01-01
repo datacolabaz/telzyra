@@ -10,14 +10,27 @@ import { getLocale, getTranslations } from "@/i18n/server";
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
   const c = await getTranslations("common");
+  const a = await getTranslations("app");
+  const nav = [
+    { href: "/dashboard", label: a("nav.dashboard") },
+    { href: "/dashboard/integrations", label: a("nav.integrations") },
+    { href: "/dashboard/workflows", label: a("nav.workflows") },
+  ];
   const languages = ACTIVE_LOCALES.map((code) => ({ code, nativeName: LOCALES[code].nativeName }));
   return (
     <div className="min-h-dvh bg-ink-50/60">
       <header className="border-b border-ink-100 bg-white">
-        <Container className="flex h-16 items-center justify-between">
-          <Link href={localizedPath(locale, "/dashboard")} aria-label="Telzyra">
+        <Container className="flex min-h-16 flex-wrap items-center justify-between gap-x-6">
+          <Link href={localizedPath(locale, "/dashboard")} aria-label="Telzyra" className="flex h-16 items-center">
             <Logo />
           </Link>
+          <nav aria-label="App" className="order-last -mx-2 flex w-full items-center gap-1 pb-2 sm:order-none sm:mx-0 sm:mr-auto sm:w-auto sm:pb-0">
+            {nav.map((n) => (
+              <Link key={n.href} href={localizedPath(locale, n.href)} className="rounded-md px-2.5 py-2 text-sm font-medium text-ink-600 hover:bg-ink-50 hover:text-ink-950">
+                {n.label}
+              </Link>
+            ))}
+          </nav>
           <LanguageSwitcher current={locale} options={languages} label={c("language.label")} />
         </Container>
       </header>

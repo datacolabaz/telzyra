@@ -4,7 +4,8 @@ import { Building2, Mail, Plug, ShieldCheck, UserRound } from "lucide-react";
 import { buildMetadata } from "@/i18n/seo";
 import { getLocale, getTranslations } from "@/i18n/server";
 import { localizedPath } from "@/i18n/routing";
-import { Badge, buttonClass, Card, Container, IconTile } from "@/components/ui/primitives";
+import { Badge, ButtonLink, Card, Container, IconTile } from "@/components/ui/primitives";
+import { SessionUnavailable } from "@/components/app/SessionUnavailable";
 import { LogoutButton } from "@/components/app/LogoutButton";
 import { getCurrentSession } from "@/lib/auth/session";
 import { SITE } from "@/config/site";
@@ -16,20 +17,7 @@ async function DashboardContent() {
   const t = await getTranslations("app");
   const result = await getCurrentSession();
   if (result.status === "signed-out") redirect(localizedPath(locale, "/login"));
-  if (result.status === "unavailable") {
-    return (
-      <Container className="py-20">
-        <div role="alert" className="mx-auto max-w-md text-center">
-          <h1 className="text-xl font-semibold tracking-[-0.02em] text-ink-950">{t("dashboard.unavailableTitle")}</h1>
-          <p className="mt-2 text-sm leading-relaxed text-ink-500">{t("dashboard.unavailableBody")}</p>
-          {/* Plain link: a full reload repeats the session check. */}
-          <a href={localizedPath(locale, "/dashboard")} className={`${buttonClass("primary")} mt-6`}>
-            {t("dashboard.retry")}
-          </a>
-        </div>
-      </Container>
-    );
-  }
+  if (result.status === "unavailable") return <SessionUnavailable path="/dashboard" />;
   const { session } = result;
 
   const rows = [
@@ -84,6 +72,9 @@ async function DashboardContent() {
           </IconTile>
           <h2 className="mt-4 text-sm font-semibold text-ink-950">{t("dashboard.nextTitle")}</h2>
           <p className="mt-2 text-sm leading-relaxed text-ink-500">{t("dashboard.nextBody")}</p>
+          <ButtonLink href={localizedPath(locale, "/dashboard/integrations")} className="mt-4">
+            {t("dashboard.nextCta")}
+          </ButtonLink>
         </Card>
       </div>
     </Container>

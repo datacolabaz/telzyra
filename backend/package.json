@@ -3,14 +3,17 @@
   "version": "0.1.0",
   "description": "Telzyra Platform API",
   "scripts": {
-    "dev": "tsx watch --env-file=.env src/server.ts",
+    "dev": "tsx watch --include .env --env-file=.env src/server.ts",
     "build": "prisma generate && tsc -p tsconfig.json",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:migrate": "prisma migrate deploy",
     "db:check": "prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "notion:verification-token": "tsx --env-file-if-exists=.env scripts/notion-verification-token.ts",
+    "db:local": "node scripts/local-db.mjs",
+    "doctor": "tsx --env-file=.env scripts/doctor.ts"
   },
   "devDependencies": {
     "@types/cookie-parser": "^1.4.10",
@@ -20,6 +23,7 @@
     "@types/pg": "^8.23.1",
     "@types/supertest": "^7.2.1",
     "embedded-postgres": "^18.6.0-beta.19",
+    "msw": "^3.0.5",
     "pino-pretty": "^13.2.0",
     "supertest": "^7.3.2",
     "tsx": "^4.23.15",
@@ -41,9 +45,11 @@
     "express-rate-limit": "^8.7.4",
     "helmet": "^8.3.0",
     "pg": "^8.23.1",
+    "pg-boss": "^12.38.2",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
-    "zod": "^4.6.7",
-    "prisma": "^7.10.1"
+    "prisma": "^7.10.1",
+    "undici": "^6.29.1",
+    "zod": "^4.6.7"
   }
 }

@@ -13,5 +13,11 @@
   "auth.forbidden": "Bu işlem için yetkiniz yok.",
   "invalid": "Bu alanı kontrol edin: girilen değer geçerli değil.",
   "invalid_json": "Bu alanı kontrol edin: girilen değer geçerli değil.",
-  "not_found": "İstenen öğe bulunamadı."
+  "not_found": "İstenen öğe bulunamadı.",
+  "google_denied": "Google ile giriş iptal edildi.",
+  "google_invalid_state": "Google giriş bağlantısının süresi doldu veya başka bir tarayıcıda açıldı. Lütfen tekrar deneyin.",
+  "google_exchange_failed": "Google ile giriş başarısız oldu. Lütfen tekrar deneyin.",
+  "google_email_unverified": "Google e-posta adresiniz doğrulanmamış, bu nedenle giriş için kullanılamaz.",
+  "google_unavailable": "Google ile giriş şu anda kullanılamıyor.",
+  "google_no_workspace": "Hesabınızın çalışma alanı yok. Lütfen destekle iletişime geçin."
 }

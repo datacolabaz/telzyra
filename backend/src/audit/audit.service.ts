@@ -14,7 +14,13 @@ export type AuditAction =
   | "connection.revoked"
   | "connection.deleted"
   | "webhook.subscription.created"
-  | "webhook.event.replayed";
+  | "webhook.event.replayed"
+  | "workflow.created"
+  | "workflow.activated"
+  | "workflow.paused"
+  | "workflow.deleted"
+  | "workflow.webhook_rotated"
+  | "connection.deleted_by_provider_request";
 
 export interface AuditEntry {
   action: AuditAction;

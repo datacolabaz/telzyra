@@ -13,5 +13,11 @@
   "auth.forbidden": "You don't have permission to do this.",
   "invalid": "Check this field: the value is not valid.",
   "invalid_json": "Check this field: the value is not valid.",
-  "not_found": "The requested item was not found."
+  "not_found": "The requested item was not found.",
+  "google_denied": "Google sign-in was cancelled.",
+  "google_invalid_state": "The Google sign-in link expired or was opened in another browser. Please try again.",
+  "google_exchange_failed": "Google sign-in failed. Please try again.",
+  "google_email_unverified": "Your Google email address is not verified, so it cannot be used to sign in.",
+  "google_unavailable": "Google sign-in is not available right now.",
+  "google_no_workspace": "Your account has no workspace. Please contact support."
 }
