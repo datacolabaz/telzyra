@@ -54,7 +54,7 @@ export class PgBossQueue implements JobQueue {
     if (!runWorkers) return;
 
     for (const [name, handler] of Object.entries(handlers)) {
-      await this.boss.work<Record<string, unknown>>(name, { notifyPollingIntervalSeconds: 30, pollingIntervalSeconds: name.endsWith(".dead") ? 120 : 2 }, async (jobs) => {
+      await this.boss.work<Record<string, unknown>>(name, name.endsWith(".dead") ? { pollingIntervalSeconds: 120, notifyPollingIntervalSeconds: 120 } : { pollingIntervalSeconds: 2, notifyPollingIntervalSeconds: 30 }, async (jobs) => {
         for (const job of jobs) await handler!(job.data);
       });
     }
