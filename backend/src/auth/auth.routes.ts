@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { ipKeyGenerator, rateLimit } from "express-rate-limit";
 import type { AuditService } from "../audit/audit.service.js";
+import type { AccountService } from "../account/account.service.js";
 import type { Db } from "../db/client.js";
 import { AppError, Errors } from "../lib/errors.js";
 import { AuthService, loginSchema, parseOrThrow, registerSchema, toPublicUser } from "./auth.service.js";
@@ -19,7 +20,7 @@ import { GOOGLE_LOGIN_COOKIE, GoogleLoginError, GoogleLoginService, googleLoginE
  *   GET  /providers → 200 { google: boolean }  (which sign-in buttons to show)
  *   GET  /google/start, /google/callback → "Continue with Google" (see google-login.ts)
  */
-export function authRouter(deps: { db: Db; sessions: SessionService; audit: AuditService; cipher: CredentialCipher; rateLimitMax?: number; google?: GoogleLoginService }) {
+export function authRouter(deps: { db: Db; sessions: SessionService; audit: AuditService; cipher: CredentialCipher; rateLimitMax?: number; google?: GoogleLoginService; account?: AccountService }) {
   const { db, sessions, audit } = deps;
   const google = deps.google ?? new GoogleLoginService(db, deps.cipher);
   const auth = new AuthService(db);
@@ -48,6 +49,7 @@ export function authRouter(deps: { db: Db; sessions: SessionService; audit: Audi
       const { token } = await sessions.create({ userId: user.id, workspaceId: workspace.id, ip: req.ip, userAgent: req.get("user-agent") });
       sessions.setCookie(res, token);
       await audit.record({ action: "auth.registered", actorUserId: user.id, workspaceId: workspace.id, targetType: "user", targetId: user.id }, req);
+      deps.account?.welcome(user);
       res.status(201).json({
         user: toPublicUser(user),
         workspace: { id: workspace.id, name: workspace.name, slug: workspace.slug },
@@ -96,7 +98,7 @@ export function authRouter(deps: { db: Db; sessions: SessionService; audit: Audi
   });
 
   router.get("/providers", (_req, res) => {
-    res.set("Cache-Control", "no-store").json({ google: googleLoginEnabled() });
+    res.set("Cache-Control", "no-store").json({ google: googleLoginEnabled(), email: !!deps.account?.emailEnabled });
   });
 
   // ── Continue with Google ────────────────────────────────────────────────────

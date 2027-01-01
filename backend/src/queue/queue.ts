@@ -4,15 +4,17 @@ import { logger } from "../lib/logger.js";
 /**
  * Background jobs on Postgres (pg-boss): no extra infrastructure, transactional with our data.
  * Each queue has retries with exponential backoff and a dead-letter queue.
+ *
+ * Idle cost: workers are woken by LISTEN/NOTIFY the moment a job is created, so the regular polling
+ * is only a safety net (and picks up delayed retries). pg-boss's own cron is off; the per-minute work
+ * lives in BackgroundScheduler.
  */
 export const QUEUES = {
   webhook: "webhook.process",
   webhookDead: "webhook.process.dead",
   execute: "workflow.execute",
   executeDead: "workflow.execute.dead",
-  pollTick: "trigger.poll.tick",
   poll: "trigger.poll",
-  maintenance: "maintenance.daily",
 } as const;
 
 export interface JobQueue {
@@ -24,7 +26,20 @@ export type Handlers = Partial<Record<(typeof QUEUES)[keyof typeof QUEUES], (dat
 export class PgBossQueue implements JobQueue {
   readonly boss: PgBoss;
   constructor(connectionString: string) {
-    this.boss = new PgBoss({ connectionString, schema: "pgboss" });
+    this.boss = new PgBoss({
+      connectionString,
+      schema: "pgboss",
+      useListenNotify: true,
+      notifyHeartbeatIntervalMs: 60_000,
+      schedule: false,
+      max: 4,
+      superviseIntervalSeconds: 300,
+      monitorIntervalSeconds: 300,
+      queueCacheIntervalSeconds: 600,
+      bamIntervalSeconds: 3600,
+      flowIntervalSeconds: 3600,
+      instanceHeartbeatSeconds: 300,
+    });
     this.boss.on("error", (err) => logger.error({ err: err.message }, "queue error"));
   }
 
@@ -33,20 +48,16 @@ export class PgBossQueue implements JobQueue {
     // Dead-letter queues first (target must exist).
     await this.boss.createQueue(QUEUES.webhookDead);
     await this.boss.createQueue(QUEUES.executeDead);
-    await this.boss.createQueue(QUEUES.webhook, { retryLimit: 8, retryDelay: 5, retryBackoff: true, retryDelayMax: 3600, deadLetter: QUEUES.webhookDead, expireInSeconds: 300 });
-    await this.boss.createQueue(QUEUES.execute, { retryLimit: 2, retryDelay: 10, retryBackoff: true, deadLetter: QUEUES.executeDead, expireInSeconds: 900 });
-    await this.boss.createQueue(QUEUES.pollTick, { retryLimit: 0 });
-    await this.boss.createQueue(QUEUES.poll, { retryLimit: 1, expireInSeconds: 300 });
-    await this.boss.createQueue(QUEUES.maintenance, { retryLimit: 1 });
+    await this.boss.createQueue(QUEUES.webhook, { retryLimit: 8, retryDelay: 5, retryBackoff: true, retryDelayMax: 3600, deadLetter: QUEUES.webhookDead, expireInSeconds: 300, notify: true });
+    await this.boss.createQueue(QUEUES.execute, { policy: "exclusive", notify: true, retryLimit: 2, retryDelay: 10, retryBackoff: true, deadLetter: QUEUES.executeDead, expireInSeconds: 900 });
+    await this.boss.createQueue(QUEUES.poll, { policy: "exclusive", notify: true, retryLimit: 1, expireInSeconds: 300 });
     if (!runWorkers) return;
 
     for (const [name, handler] of Object.entries(handlers)) {
-      await this.boss.work<Record<string, unknown>>(name, async (jobs) => {
+      await this.boss.work<Record<string, unknown>>(name, { notifyPollingIntervalSeconds: 30, pollingIntervalSeconds: name.endsWith(".dead") ? 120 : 2 }, async (jobs) => {
         for (const job of jobs) await handler!(job.data);
       });
     }
-    await this.boss.schedule(QUEUES.pollTick, "* * * * *");
-    await this.boss.schedule(QUEUES.maintenance, "17 * * * *"); // hourly: retention batches stay small
     logger.info("queue workers started");
   }
 

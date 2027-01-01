@@ -20,6 +20,7 @@ const app = createApp({ db: prisma, services });
 // this instance API-only, e.g. when a separate worker service is added later.
 queue
   .start(jobHandlers(services), env.RUN_WORKERS)
+  .then(() => env.RUN_WORKERS && services.scheduler.start())
   .catch((err) => logger.error({ err: err instanceof Error ? err.message : "unknown" }, "queue failed to start"));
 
 // Non-reversible key fingerprint: lets operators confirm the credentials key is stable across deploys.
@@ -47,6 +48,7 @@ let current = start(env.HOST);
 
 async function shutdown(signal: string) {
   logger.info({ signal }, "shutting down");
+  services.scheduler.stop();
   current.close(async () => {
     await queue.stop().catch(() => undefined);
     await prisma.$disconnect();

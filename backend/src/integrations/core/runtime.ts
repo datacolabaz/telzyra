@@ -7,7 +7,7 @@ import { ConnectorError } from "./errors.js";
 import { HttpClient, type HttpClientOptions } from "./http.js";
 import { ssrfSafeFetch } from "./ssrf.js";
 import { getConnector } from "./registry.js";
-import type { ConnectorContext, ConnectorDefinition, Credentials } from "./types.js";
+import type { ConnectorContext, ConnectorDefinition, CoreServices, Credentials } from "./types.js";
 
 export interface ExecuteActionInput {
   workspaceId: string;
@@ -30,6 +30,9 @@ export class ConnectorRuntime {
     private readonly credentials: CredentialService,
     /** Retry timing overrides (tests use near-zero delays). */
     private readonly httpOptions: Pick<HttpClientOptions, "baseDelayMs" | "maxDelayMs" | "sleep" | "fetchImpl"> = {},
+    private readonly core?: CoreServices,
+    /** Called when a connection stops working and needs the user. */
+    private readonly onConnectionLost?: (workspaceId: string, connectionId: string, name: string) => Promise<void>,
   ) {}
 
   connector(id: string): ConnectorDefinition {
@@ -41,7 +44,7 @@ export class ConnectorRuntime {
   async context(workspaceId: string, def: ConnectorDefinition, connectionId: string | null | undefined, opts: { idempotencyKey?: string; forceRefresh?: boolean } = {}): Promise<ConnectorContext> {
     const http = (key: string) => new HttpClient({ ...this.httpOptions, provider: def.id, breakerKey: key, mapError: def.mapError, isErrorBody: def.isErrorBody, ...(def.userSuppliedDestinations ? { fetchImpl: ssrfSafeFetch } : {}) });
     if (def.auth.type === "none") {
-      return { credentials: {}, connection: { id: "none", workspaceId, externalAccountId: null }, http: http(`${def.id}:${workspaceId}`), idempotencyKey: opts.idempotencyKey, publicApiUrl: env.PUBLIC_API_URL };
+      return { credentials: {}, connection: { id: "none", workspaceId, externalAccountId: null }, http: http(`${def.id}:${workspaceId}`), idempotencyKey: opts.idempotencyKey, publicApiUrl: env.PUBLIC_API_URL, core: this.core };
     }
     if (!connectionId) throw new ConnectorError("VALIDATION", "A connection is required for this step");
     const conn = await forWorkspace(this.db, workspaceId).connection.findUnique({ where: { id: connectionId } });
@@ -90,10 +93,11 @@ export class ConnectorRuntime {
       const e = err instanceof ConnectorError ? err : new ConnectorError("UNKNOWN", err instanceof Error ? err.message : "Unknown error", { provider: def.id });
       logger.warn({ connector: def.id, action: action.key, code: e.code, durationMs: Date.now() - started }, "connector action failed");
       if (req.connectionId && (e.code === "AUTH_REVOKED" || e.code === "AUTH_EXPIRED")) {
-        await this.db.connection.updateMany({
+        const { count } = await this.db.connection.updateMany({
           where: { id: req.connectionId, workspaceId: req.workspaceId, status: "ACTIVE" },
           data: { status: e.code === "AUTH_REVOKED" ? "REVOKED" : "EXPIRED", lastError: e.message },
         });
+        if (count) await this.onConnectionLost?.(req.workspaceId, req.connectionId, def.name);
       }
       throw e;
     }

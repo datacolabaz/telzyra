@@ -10,7 +10,7 @@ import { join } from "node:path";
 import EmbeddedPostgres from "embedded-postgres";
 
 const dir = join(import.meta.dirname, "../.local-pg");
-const pg = new EmbeddedPostgres({ databaseDir: dir, port: 54329, user: "telzyra", password: "telzyra", persistent: true, onLog: () => {} });
+const pg = new EmbeddedPostgres({ databaseDir: dir, port: 54329, user: "telzyra", password: "telzyra", persistent: true, initdbFlags: ["--encoding=UTF8", "--locale=C"], onLog: () => {} });
 const fresh = !existsSync(join(dir, "PG_VERSION"));
 if (fresh) await pg.initialise();
 await pg.start();

@@ -55,7 +55,7 @@ beforeEach(async () => {
 describe("GET /v1/auth/providers", () => {
   it("reports Google sign-in as available when the client is configured", async () => {
     const res = await request(app).get("/v1/auth/providers");
-    expect(res.body).toEqual({ google: true });
+    expect(res.body).toEqual({ google: true, email: false });
   });
 });
 

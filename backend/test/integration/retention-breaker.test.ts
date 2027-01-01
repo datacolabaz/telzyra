@@ -7,7 +7,7 @@ const daysAgo = (d: number) => new Date(Date.now() - d * 86_400_000);
 
 async function seed() {
   const user = await prisma.user.create({ data: { email: "r@example.com", name: "R", passwordHash: "x" } });
-  const ws = await prisma.workspace.create({ data: { name: "R", slug: "r" } });
+  const ws = await prisma.workspace.create({ data: { name: "R", slug: "r", plan: "pro" } });
   const wf = await prisma.workflow.create({ data: { workspaceId: ws.id, name: "W", definition: {}, createdById: user.id } });
   const exec = (status: "SUCCEEDED" | "FAILED" | "RUNNING" | "QUEUED", age: number) =>
     prisma.workflowExecution.create({ data: { workspaceId: ws.id, workflowId: wf.id, status, source: "manual", triggerData: { pii: "x" }, createdAt: daysAgo(age) } });
@@ -30,6 +30,15 @@ describe("retention policy", () => {
     expect((await prisma.webhookEvent.findMany()).map((e) => e.status).sort()).toEqual(["PROCESSED", "RECEIVED"]);
     expect(await prisma.auditLog.count()).toBe(1);
     expect(await prisma.workflow.count()).toBe(1);
+  });
+
+  it("uses the history period of the workspace's plan", async () => {
+    const { ws } = await seed();
+    await prisma.workspace.update({ where: { id: ws.id }, data: { plan: "free" } }); // 7 days
+    expect((await new RetentionService(prisma, { executionDays: 30, webhookEventDays: 30 }).run()).executions).toBe(3);
+    await prisma.workspace.update({ where: { id: ws.id }, data: { plan: "business" } }); // 90 days
+    await prisma.workflowExecution.create({ data: { workspaceId: ws.id, workflowId: (await prisma.workflow.findFirstOrThrow()).id, status: "SUCCEEDED", source: "manual", triggerData: {}, createdAt: daysAgo(60) } });
+    expect((await new RetentionService(prisma, { executionDays: 30, webhookEventDays: 30 }).run()).executions).toBe(0);
   });
 
   it("0 days keeps everything", async () => {

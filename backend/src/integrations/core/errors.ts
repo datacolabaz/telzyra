@@ -15,6 +15,7 @@ export type ConnectorErrorCode =
   | "NOT_SUPPORTED"
   | "NOT_CONFIGURED" // provider app credentials missing on this server
   | "BLOCKED_DESTINATION" // SSRF guard rejected the URL
+  | "PLAN_LIMIT" // the workspace's plan does not include this, or its monthly allowance is used up
   | "UNKNOWN";
 
 const RETRYABLE = new Set<ConnectorErrorCode>(["RATE_LIMITED", "PROVIDER_UNAVAILABLE", "TIMEOUT"]);

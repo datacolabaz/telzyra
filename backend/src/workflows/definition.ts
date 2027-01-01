@@ -24,6 +24,8 @@ export const workflowDefinitionSchema = z.object({
         action: z.string().min(1).max(80),
         connectionId: z.string().uuid().nullish(),
         input: z.record(z.string(), z.unknown()).default({}),
+        /** Branching: run this step only when an earlier Condition step had this result. */
+        runIf: z.object({ step: z.string().min(1).max(40), is: z.boolean() }).nullish(),
       }),
     )
     .min(1)
@@ -63,6 +65,10 @@ export async function validateDefinition(db: ScopedDb, raw: unknown): Promise<Wo
   for (const [i, step] of def.steps.entries()) {
     if (ids.has(step.id)) problems.push({ path: `steps.${i}.id`, message: "duplicate step id" });
     ids.add(step.id);
+    if (step.runIf) {
+      const source = def.steps.slice(0, i).find((s) => s.id === step.runIf!.step);
+      if (source?.connector !== "logic" || source.action !== "condition") problems.push({ path: `steps.${i}.runIf`, message: "must refer to an earlier Condition step" });
+    }
     const c = getConnector(step.connector);
     if (!c?.actions[step.action]) problems.push({ path: `steps.${i}`, message: "unknown action" });
     await checkConnection(`steps.${i}.connectionId`, step.connector, step.connectionId);
@@ -71,7 +77,7 @@ export async function validateDefinition(db: ScopedDb, raw: unknown): Promise<Wo
   return def;
 }
 
-export function triggerMode(def: WorkflowDefinition): "manual" | "webhook" | "polling" {
+export function triggerMode(def: WorkflowDefinition): "manual" | "webhook" | "polling" | "schedule" {
   if (def.trigger.connector === MANUAL_TRIGGER.connector) return "manual";
   return getConnector(def.trigger.connector)?.triggers[def.trigger.trigger]?.mode ?? "manual";
 }

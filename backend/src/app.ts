@@ -11,6 +11,7 @@ import { AuditService } from "./audit/audit.service.js";
 import { SessionService } from "./auth/session.service.js";
 import { loadSession, originGuard } from "./auth/middleware.js";
 import { authRouter } from "./auth/auth.routes.js";
+import { accountRouter } from "./account/account.routes.js";
 import { PLANS } from "./plans.js";
 import { createServices, type Services } from "./container.js";
 import { cipher as defaultCipher } from "./db/client.js";
@@ -80,7 +81,8 @@ export function createApp({ db, rateLimitMax, services }: AppDeps) {
   v1.use(originGuard);
   v1.use(loadSession(sessions));
 
-  v1.use("/auth", authRouter({ db, sessions, audit, cipher: defaultCipher, rateLimitMax }));
+  v1.use("/auth", authRouter({ db, sessions, audit, cipher: defaultCipher, rateLimitMax, account: s.account }));
+  v1.use(accountRouter(s, sessions, rateLimitMax));
   v1.use(integrationsRouter(s));
 
   app.use("/v1", v1);

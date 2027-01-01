@@ -3,10 +3,10 @@ import type { Db } from "../db/client.js";
 import { Errors } from "../lib/errors.js";
 import { randomToken } from "../security/crypto.js";
 import { Prisma } from "../generated/prisma/client.js";
+import { LOCALES, type Locale } from "./locales.js";
 import { burnPasswordCheck, hashPassword, needsRehash, PASSWORD_MAX, PASSWORD_MIN, verifyPassword } from "./password.js";
 
-export const LOCALES = ["en", "az", "ru", "tr"] as const;
-export type Locale = (typeof LOCALES)[number];
+export { LOCALES, type Locale };
 
 /** Default workspace name in the user's language. */
 const WORKSPACE_NAME: Record<(typeof LOCALES)[number], (first: string) => string> = {

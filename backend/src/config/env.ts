@@ -88,6 +88,32 @@ const schema = z.object({
   EXECUTION_RETENTION_DAYS: z.coerce.number().int().min(0).max(3650).default(30),
   WEBHOOK_EVENT_RETENTION_DAYS: z.coerce.number().int().min(0).max(3650).default(30),
 
+  /** Transactional e-mail (Resend). Without both values e-mail features are off. */
+  RESEND_API_KEY: z.string().optional(),
+  /** Verified sender, e.g. "Telzyra <no-reply@telzyra.com>". */
+  EMAIL_FROM: z.string().optional(),
+
+  /** AI steps (Claude API). Without a key AI steps are shown as not configured. */
+  ANTHROPIC_API_KEY: z.string().optional(),
+  AI_MODEL: z.string().default("claude-opus-5-6"),
+
+  /** Paddle Billing. Sandbox is the default: real payments need PADDLE_ENV=production. */
+  PADDLE_ENV: z.enum(["sandbox", "production"]).default("sandbox"),
+  PADDLE_API_KEY: z.string().optional(),
+  PADDLE_WEBHOOK_SECRET: z.string().optional(),
+  /** Price ids as JSON: {"starter":{"month":"pri_…","year":"pri_…"},"pro":{…},"business":{…}} */
+  PADDLE_PRICES: z
+    .string()
+    .default("{}")
+    .transform((v, ctx) => {
+      try {
+        return z.partialRecord(z.enum(["starter", "pro", "business"]), z.object({ month: z.string().optional(), year: z.string().optional() })).parse(JSON.parse(v));
+      } catch {
+        ctx.addIssue({ code: "custom", message: "must be JSON with price ids per plan" });
+        return z.NEVER;
+      }
+    }),
+
   SESSION_TTL_DAYS: z.coerce.number().int().positive().default(30),
   /** Number of reverse proxies in front of the app (Railway edge = 1). */
   TRUST_PROXY: z.coerce.number().int().min(0).default(1),

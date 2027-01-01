@@ -27,7 +27,7 @@ export class TriggerPoller {
     // Candidates: everything not polled in the last minute; each trigger's own interval is applied below.
     const now = Date.now();
     const states = await this.db.triggerState.findMany({
-      where: { workflow: { status: "ACTIVE" }, OR: [{ lastPolledAt: null }, { lastPolledAt: { lt: new Date(now - 55_000) } }] },
+      where: { workflow: { status: "ACTIVE" }, nextRunAt: null, OR: [{ lastPolledAt: null }, { lastPolledAt: { lt: new Date(now - 55_000) } }] },
       select: { workflowId: true, lastPolledAt: true, workflow: { select: { definition: true } } },
       take: 1000,
     });

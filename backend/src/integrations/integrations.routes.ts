@@ -94,6 +94,8 @@ export function integrationsRouter(s: Services) {
     res.status(202).json(await s.workflows.run(req.auth!, String(req.params.id), triggerData, req.body?.wait === true));
   }));
   r.get("/workflows/:id/executions", h(async (req, res) => res.json(await s.workflows.executions(req.auth!, String(req.params.id)))));
+  r.get("/executions", h(async (req, res) => res.json(await s.workflows.history(req.auth!, { status: str(req.query.status, 20), workflowId: str(req.query.workflowId, 40), before: str(req.query.before, 40) }))));
+  r.post("/executions/:id/retry", h(async (req, res) => res.status(202).json(await s.workflows.retry(req.auth!, String(req.params.id)))));
   r.get("/executions/:id", h(async (req, res) => res.json(await s.workflows.execution(req.auth!, String(req.params.id)))));
 
   // ── Webhook events (operations) ────────────────────────────────────────────
@@ -147,6 +149,10 @@ export function webhooksRouter(s: Services, opts: { rateLimitMax?: number } = {}
   });
   r.post("/hook/:token", hook);
   r.put("/hook/:token", hook);
+  r.post("/paddle", h(async (req, res) => {
+    const result = await s.billing.webhook(req.get("paddle-signature"), Buffer.isBuffer(req.body) ? req.body.toString("utf8") : "");
+    res.status(result.status).json(result.body);
+  }));
   const receive = h(async (req, res) => {
     const raw = toRaw(req);
     const result = await s.webhooks.ingest(String(req.params.provider), req.params.endpointToken ? String(req.params.endpointToken) : undefined, raw);

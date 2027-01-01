@@ -244,7 +244,7 @@ describe("sample workflow: Telegram message → Google Sheets row → Telegram r
     const { WorkflowService } = await import("../../src/workflows/workflow.service.js");
     const { cipher } = await import("../../src/db/client.js");
     const s = h.services;
-    const moved = new WorkflowService(prisma, cipher, s.runtime, s.engine, s.audit, "https://new-tunnel.trycloudflare.com");
+    const moved = new WorkflowService(prisma, cipher, s.runtime, s.engine, s.audit, "https://new-tunnel.trycloudflare.com", s.plans);
     let registered: { url: string } | undefined;
     let deleted = 0;
     mockServer.use(

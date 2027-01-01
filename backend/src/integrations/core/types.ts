@@ -1,5 +1,15 @@
 import type { z } from "zod";
 import type { HttpClient } from "./http.js";
+import type { Db } from "../../db/client.js";
+import type { AiService } from "../../ai/ai.service.js";
+import type { Mailer } from "../../email/mailer.js";
+
+/** Telzyra's own services, used only by built-in steps (AI, data store, team e-mail). */
+export interface CoreServices {
+  db: Db;
+  ai: AiService;
+  mailer: Mailer;
+}
 
 /**
  * Connector SDK. A connector declares its identity, auth, actions, triggers, schemas,
@@ -35,6 +45,7 @@ export interface ConnectorContext {
   /** Stable key for this action invocation (execution + step), for idempotent provider APIs. */
   idempotencyKey?: string;
   publicApiUrl: string;
+  core?: CoreServices;
 }
 
 export interface ActionDefinition<I = any, O = any> {
@@ -66,8 +77,8 @@ export interface TriggerDefinition<C = any> {
   key: string;
   name: string;
   description: string;
-  /** webhook = pushed by the provider; polling = Telzyra checks on a schedule. */
-  mode: "webhook" | "polling";
+  /** webhook = pushed by the provider; polling = Telzyra checks regularly; schedule = started by the clock. */
+  mode: "webhook" | "polling" | "schedule";
   config: z.ZodType<C>;
   /** Webhook mode: does an event match this workflow's trigger configuration? */
   matches?(event: TriggerEvent, config: C): boolean;

@@ -3,6 +3,7 @@ import { setupServer } from "msw/node";
 import { createApp } from "../../src/app.js";
 import { cipher } from "../../src/db/client.js";
 import { createServices, jobHandlers, type Services } from "../../src/container.js";
+import { Mailer } from "../../src/email/mailer.js";
 import { InlineQueue } from "../../src/queue/queue.js";
 import { sharedBreaker } from "../../src/integrations/core/http.js";
 import { prisma } from "./db.js";
@@ -16,9 +17,27 @@ export interface Harness {
   queue: InlineQueue;
 }
 
-export function harness(): Harness {
+export interface SentMail { to: string; subject: string; text: string; html: string; idempotencyKey?: string }
+
+/** Records e-mails instead of sending them. */
+export class TestMailer extends Mailer {
+  readonly sent: SentMail[] = [];
+  constructor() {
+    super({ apiKey: "test", from: "Telzyra <no-reply@test.local>" });
+  }
+  override async send(mail: SentMail) {
+    this.sent.push(mail);
+    return true;
+  }
+  /** Single-use token from the newest link sent to this address. */
+  token(to: string) {
+    return this.sent.filter((m) => m.to === to).map((m) => /#token=([\w-]+)/.exec(m.text)?.[1]).filter(Boolean).at(-1)!;
+  }
+}
+
+export function harness(opts: Partial<Parameters<typeof createServices>[3]> = {}): Harness {
   const queue = new InlineQueue();
-  const services = createServices(prisma, cipher, queue, { http: { baseDelayMs: 1, maxDelayMs: 5, sleep: async () => undefined } });
+  const services = createServices(prisma, cipher, queue, { http: { baseDelayMs: 1, maxDelayMs: 5, sleep: async () => undefined }, ...opts });
   queue.setHandlers(jobHandlers(services));
   // Reset circuit breakers between tests.
   sharedBreaker.reset();

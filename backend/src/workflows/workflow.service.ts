@@ -15,6 +15,8 @@ import { MANUAL_TRIGGER, triggerMode, validateDefinition, type WorkflowDefinitio
 import type { WorkflowEngine } from "./engine.js";
 import { resolveTemplates } from "./templates.js";
 import type { WorkflowHookService } from "./hooks.js";
+import type { PlanService } from "../billing/plan.service.js";
+import { nextRun, scheduleConfig } from "./schedule.js";
 import { WEBHOOK_CONNECTOR_ID } from "../integrations/providers/webhook.js";
 
 export const subscriptionSecretAad = (subscriptionId: string) => `webhook-subscription:${subscriptionId}`;
@@ -38,6 +40,7 @@ export class WorkflowService {
     private readonly engine: WorkflowEngine,
     private readonly audit: AuditService,
     private readonly publicApiUrl: string,
+    private readonly plans: PlanService,
     private readonly hooks?: WorkflowHookService,
   ) {}
 
@@ -67,6 +70,7 @@ export class WorkflowService {
   async update(ctx: AuthContext, id: string, input: { name?: unknown; definition?: unknown }) {
     const w = await this.get(ctx, id);
     const def = input.definition !== undefined ? await validateDefinition(this.scoped(ctx), input.definition) : (w.definition as unknown as WorkflowDefinition);
+    if (w.status === "ACTIVE") await this.plans.assertCanActivate(ctx.workspaceId, id, def);
     const updated = await this.scoped(ctx).workflow.update({
       where: { id },
       data: { name: input.name !== undefined ? String(input.name).trim().slice(0, 200) || w.name : w.name, definition: toJson(def), ...denormalize(def) },
@@ -84,6 +88,7 @@ export class WorkflowService {
   async activate(ctx: AuthContext, id: string, req?: Request) {
     const w = await this.get(ctx, id);
     const def = await validateDefinition(this.scoped(ctx), w.definition);
+    await this.plans.assertCanActivate(ctx.workspaceId, id, def);
     await this.ensureTrigger(ctx, w.id, def);
     const updated = await this.scoped(ctx).workflow.update({ where: { id }, data: { status: "ACTIVE" } });
     await this.audit.record({ action: "workflow.activated", workspaceId: ctx.workspaceId, actorUserId: ctx.userId, targetType: "workflow", targetId: w.id, metadata: { trigger: `${def.trigger.connector}.${def.trigger.trigger}` } }, req);
@@ -115,6 +120,11 @@ export class WorkflowService {
       return;
     }
     const mode = triggerMode(def);
+    if (mode === "schedule") {
+      const nextRunAt = nextRun(scheduleConfig.parse(def.trigger.config), new Date());
+      await this.db.triggerState.upsert({ where: { workflowId }, create: { workflowId, nextRunAt }, update: { nextRunAt } });
+      return;
+    }
     if (mode === "polling") {
       const t = getConnector(def.trigger.connector)?.triggers[def.trigger.trigger];
       if (t?.exclusivePerConnection && def.trigger.connectionId) {
@@ -123,7 +133,7 @@ export class WorkflowService {
         });
         if (others > 0) throw new AppError(409, "workflow.trigger_in_use");
       }
-      await this.db.triggerState.upsert({ where: { workflowId }, create: { workflowId }, update: {} });
+      await this.db.triggerState.upsert({ where: { workflowId }, create: { workflowId }, update: { nextRunAt: null } });
       return;
     }
     if (mode !== "webhook" || !def.trigger.connectionId) return;
@@ -171,7 +181,7 @@ export class WorkflowService {
     const w = await this.get(ctx, id);
     const def = w.definition as unknown as WorkflowDefinition;
     const sample = def.trigger.connector === MANUAL_TRIGGER.connector ? {} : (getConnector(def.trigger.connector)?.triggers[def.trigger.trigger]?.sample ?? {});
-    const exec = await this.engine.createExecution({ workspaceId: ctx.workspaceId, workflowId: w.id, source: wait ? "test" : "manual", triggerData: triggerData ?? sample });
+    const exec = await this.engine.createExecution({ workspaceId: ctx.workspaceId, workflowId: w.id, source: wait ? "test" : "manual", triggerData: triggerData ?? sample, enqueue: !wait });
     if (!exec) throw new AppError(409, "workflow.duplicate_run");
     if (wait) {
       await this.engine.run(exec.id);
@@ -189,6 +199,7 @@ export class WorkflowService {
         steps: input.steps && typeof input.steps === "object" ? input.steps : {},
         now: new Date().toISOString(),
       };
+      await this.plans.consume(ctx.workspaceId, String(input.connector ?? ""));
       const output = await this.runtime.executeAction({
         workspaceId: ctx.workspaceId,
         connectorId: String(input.connector ?? ""),
@@ -202,6 +213,29 @@ export class WorkflowService {
       const e = err instanceof ConnectorError ? err : new ConnectorError("UNKNOWN", "Step failed");
       return { ok: false, error: { code: e.code, message: e.message } };
     }
+  }
+
+  /** Run history across all workflows, newest first. */
+  async history(ctx: AuthContext, q: { status?: string; workflowId?: string; before?: string }) {
+    const before = q.before ? new Date(q.before) : undefined;
+    const rows = await this.scoped(ctx).workflowExecution.findMany({
+      where: {
+        ...(q.status && ["QUEUED", "RUNNING", "SUCCEEDED", "FAILED"].includes(q.status) ? { status: q.status as "FAILED" } : {}),
+        ...(q.workflowId && /^[0-9a-f-]{36}$/i.test(q.workflowId) ? { workflowId: q.workflowId } : {}),
+        ...(before && !Number.isNaN(before.getTime()) ? { createdAt: { lt: before } } : {}),
+      },
+      orderBy: { createdAt: "desc" },
+      take: 31,
+      select: { id: true, workflowId: true, status: true, source: true, error: true, startedAt: true, finishedAt: true, createdAt: true, workflow: { select: { name: true } } },
+    });
+    return { items: rows.slice(0, 30).map(({ workflow, ...r }) => ({ ...r, workflowName: workflow.name })), more: rows.length > 30 };
+  }
+
+  /** Runs a finished execution again with the same trigger data and the workflow's current steps. */
+  async retry(ctx: AuthContext, id: string) {
+    const e = await this.execution(ctx, id);
+    if (e.status !== "FAILED" && e.status !== "SUCCEEDED") throw new AppError(409, "execution.still_running");
+    return this.engine.createExecution({ workspaceId: ctx.workspaceId, workflowId: e.workflowId, source: "retry", triggerData: e.triggerData as Record<string, unknown> });
   }
 
   async executions(ctx: AuthContext, workflowId: string) {

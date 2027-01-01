@@ -8,11 +8,16 @@ import { getConnector } from "../integrations/core/registry.js";
 import { QUEUES, type JobQueue } from "../queue/queue.js";
 import type { WorkflowDefinition } from "./definition.js";
 import { resolveTemplates, truncateForStorage } from "./templates.js";
+import type { PlanService } from "../billing/plan.service.js";
+import type { NotificationService } from "../notifications/notification.service.js";
+
+export type RunSource = "manual" | "test" | "webhook" | "poll" | "schedule" | "retry";
 
 export interface StepRecord {
   stepId: string;
   connector: string;
   action: string;
+  /** skipped = not run: an earlier step failed, a filter ended the run, or its branch was not taken. */
   status: "succeeded" | "failed" | "skipped";
   output?: unknown;
   error?: { code: string; message: string };
@@ -32,9 +37,11 @@ export class WorkflowEngine {
     private readonly db: Db,
     private readonly runtime: ConnectorRuntime,
     private readonly queue: JobQueue,
+    private readonly plans: PlanService,
+    private readonly notifications: NotificationService,
   ) {}
 
-  async createExecution(p: { workspaceId: string; workflowId: string; source: "manual" | "test" | "webhook" | "poll"; triggerData: Record<string, unknown>; triggerEventId?: string }) {
+  async createExecution(p: { workspaceId: string; workflowId: string; source: RunSource; triggerData: Record<string, unknown>; triggerEventId?: string; enqueue?: boolean }) {
     try {
       const exec = await this.db.workflowExecution.create({
         data: {
@@ -45,7 +52,8 @@ export class WorkflowEngine {
           triggerData: p.triggerData as Prisma.InputJsonValue,
         },
       });
-      await this.queue.send(QUEUES.execute, { executionId: exec.id });
+      // enqueue: false = the caller runs it itself; queueing it as well would run every step twice.
+      if (p.enqueue !== false) await this.queue.send(QUEUES.execute, { executionId: exec.id }, { singletonKey: exec.id });
       return exec;
     } catch (err) {
       if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") return null; // already ran for this event
@@ -88,7 +96,16 @@ export class WorkflowEngine {
     for (const step of def.steps) {
       if (records.some((r) => r.stepId === step.id)) continue; // resumed run: already done
       const startedAt = new Date();
+      const skip = (s: typeof step): StepRecord => ({ stepId: s.id, connector: s.connector, action: s.action, status: "skipped", startedAt: startedAt.toISOString(), durationMs: 0 });
+      if (step.runIf) {
+        const condition = (scope.steps as Record<string, { result?: unknown } | undefined>)[step.runIf.step];
+        if (condition?.result !== step.runIf.is) {
+          records.push(skip(step)); // branch not taken (or its condition was itself skipped)
+          continue;
+        }
+      }
       try {
+        await this.plans.consume(exec.workspaceId, step.connector);
         const input = resolveTemplates(step.input, scope);
         const output = await this.runtime.executeAction({
           workspaceId: exec.workspaceId,
@@ -102,15 +119,28 @@ export class WorkflowEngine {
         records.push({ stepId: step.id, connector: step.connector, action: step.action, status: "succeeded", output: stored, startedAt: startedAt.toISOString(), durationMs: Date.now() - startedAt.getTime() });
         (scope.steps as Record<string, unknown>)[step.id] = output;
         await this.save(exec.id, records);
+        if (step.connector === "logic" && step.action === "filter" && !(output as { passed: boolean }).passed) {
+          records.push(...def.steps.slice(def.steps.indexOf(step) + 1).map(skip));
+          break;
+        }
       } catch (err) {
         const e = err instanceof ConnectorError ? err : new ConnectorError("UNKNOWN", err instanceof Error ? err.message : "Step failed");
         records.push({ stepId: step.id, connector: step.connector, action: step.action, status: "failed", error: { code: e.code, message: e.message }, startedAt: startedAt.toISOString(), durationMs: Date.now() - startedAt.getTime() });
-        const remaining = def.steps.slice(def.steps.indexOf(step) + 1).map((s): StepRecord => ({ stepId: s.id, connector: s.connector, action: s.action, status: "skipped", startedAt: startedAt.toISOString(), durationMs: 0 }));
+        const remaining = def.steps.slice(def.steps.indexOf(step) + 1).map(skip);
         await this.db.workflowExecution.update({
           where: { id: exec.id },
           data: { status: "FAILED", finishedAt: new Date(), error: `${step.id}: ${e.code}`, steps: [...records, ...remaining] as unknown as Prisma.InputJsonValue },
         });
         logger.warn({ executionId: exec.id, step: step.id, code: e.code }, "workflow execution failed");
+        // Runs the user is watching (test, manual) do not need a notification.
+        if (exec.source !== "test" && exec.source !== "manual" && e.code !== "PLAN_LIMIT") {
+          await this.notifications.notify(
+            exec.workspaceId,
+            "workflow.failed",
+            { workflowId: exec.workflowId, workflow: exec.workflow.name, step: step.id, code: e.code },
+            { once: { key: "workflowId" }, email: { template: "workflowFailed", path: `/dashboard/workflows?id=${exec.workflowId}` } },
+          );
+        }
         return;
       }
     }
@@ -119,6 +149,17 @@ export class WorkflowEngine {
 
   private async save(id: string, steps: StepRecord[]) {
     await this.db.workflowExecution.update({ where: { id }, data: { steps: steps as unknown as Prisma.InputJsonValue } });
+  }
+
+  /** Safety net: re-queues runs whose job was lost and closes runs interrupted by a crash. */
+  async recover() {
+    const old = new Date(Date.now() - 10 * 60_000);
+    const queued = await this.db.workflowExecution.findMany({ where: { status: "QUEUED", createdAt: { lt: old }, source: { not: "test" } }, select: { id: true }, take: 500 });
+    for (const e of queued) await this.queue.send(QUEUES.execute, { executionId: e.id }, { singletonKey: e.id });
+    await this.db.workflowExecution.updateMany({
+      where: { OR: [{ status: "RUNNING", startedAt: { lt: new Date(Date.now() - 2 * 3600_000) } }, { status: "QUEUED", source: "test", createdAt: { lt: old } }] },
+      data: { status: "FAILED", finishedAt: new Date(), error: "Interrupted" },
+    });
   }
 
   /** Called from the dead-letter queue when an execution job exhausted its retries. */
