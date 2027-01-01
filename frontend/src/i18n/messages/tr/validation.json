@@ -21,5 +21,9 @@
   "google_unavailable": "Google ile giriş şu anda kullanılamıyor.",
   "google_no_workspace": "Hesabınızın çalışma alanı yok. Lütfen destekle iletişime geçin.",
   "auth.link_invalid": "Bu bağlantının süresi dolmuş veya zaten kullanılmış.",
-  "email.unavailable": "Şu anda e-posta gönderemiyoruz. hello@telzyra.com adresine yazın, yardımcı olalım."
+  "email.unavailable": "Şu anda e-posta gönderemiyoruz. hello@telzyra.com adresine yazın, yardımcı olalım.",
+  "auth.wrong_password": "Şifre yanlış.",
+  "google_account_conflict": "Bu Google hesabı, bu e-posta adresine sahip hesaba bağlanamıyor. Önceki yönteminizle giriş yapın veya “Şifremi unuttum”u kullanın.",
+  "google_already_linked": "Bu Google hesabı zaten başka bir Telzyra hesabına bağlı.",
+  "account.no_password": "Bu Google hesabı, bu e-posta adresine sahip hesaba bağlanamıyor. Önceki yönteminizle giriş yapın veya “Şifremi unuttum”u kullanın."
 }

@@ -43,7 +43,7 @@ const oauthErrorMapper = (provider: string) => (res: { status: number; data: unk
 export const google: OAuthProvider = {
   id: "google",
   pkce: true,
-  requiredEnv: ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"],
+  requiredEnv: ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_INTEGRATIONS_ENABLED"],
   clientId: () => env.GOOGLE_CLIENT_ID ?? "",
   clientSecret: () => env.GOOGLE_CLIENT_SECRET ?? "",
   authorizeUrl(p) {

@@ -14,7 +14,7 @@ node reset-db.mjs
 ( cd "$ROOT/backend" && exec env NODE_ENV=test PORT=4000 HOST=127.0.0.1 DATABASE_URL="$E2E_DATABASE_URL" \
     CREDENTIALS_KEY="$(node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")" \
     APP_URL=http://localhost:3000 CORS_ORIGINS=http://localhost:3000 PUBLIC_API_URL=http://localhost:4000 TRUST_PROXY=0 \
-    GOOGLE_CLIENT_ID=e2e-google-client.apps.googleusercontent.com GOOGLE_CLIENT_SECRET=e2e-google-secret LOG_LEVEL=info \
+    GOOGLE_CLIENT_ID=e2e-google-client.apps.googleusercontent.com GOOGLE_CLIENT_SECRET=e2e-google-secret GOOGLE_INTEGRATIONS_ENABLED=true LOG_LEVEL=info \
     RESEND_API_KEY=e2e-resend EMAIL_FROM="Telzyra <test@example.com>" ANTHROPIC_API_KEY=e2e-anthropic \
     PADDLE_API_KEY=e2e-paddle PADDLE_WEBHOOK_SECRET=e2e-paddle-webhook \
     PADDLE_PRICES='{"starter":{"month":"pri_s_m","year":"pri_s_y"},"pro":{"month":"pri_p_m","year":"pri_p_y"},"business":{"month":"pri_b_m","year":"pri_b_y"}}' \

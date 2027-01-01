@@ -23,6 +23,7 @@ export default defineConfig({
       TELEGRAM_TRIGGER_MODE: "webhook",
       GOOGLE_CLIENT_ID: "test-google-client",
       GOOGLE_CLIENT_SECRET: "test-google-secret",
+      GOOGLE_INTEGRATIONS_ENABLED: "true",
       SLACK_CLIENT_ID: "test-slack-client",
       SLACK_CLIENT_SECRET: "test-slack-secret",
       SLACK_SIGNING_SECRET: "test-slack-signing",

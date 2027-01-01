@@ -1,7 +1,8 @@
 "use client";
 
 import { formatDate } from "@/i18n/format";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { googleButtonClass, GoogleMark } from "@/components/auth/GoogleButton";
 import { Badge, buttonClass, Card } from "@/components/ui/primitives";
 import { inputClass, Labeled, Loading, Note, useApp, useLoad, type AppProps } from "./shared";
 
@@ -12,6 +13,8 @@ interface Account {
   locale: string;
   emailNotifications: boolean;
   hasPassword: boolean;
+  /** Address of the connected Google account, or null. */
+  googleEmail: string | null;
   emailEnabled: boolean;
 }
 type Role = "OWNER" | "ADMIN" | "MEMBER";
@@ -35,6 +38,7 @@ interface SessionRow {
 interface Props extends AppProps {
   languages: Array<{ code: string; nativeName: string }>;
   loginHref: string;
+  pageLocale: string;
 }
 
 const values = (e: FormEvent<HTMLFormElement>) => {
@@ -51,15 +55,16 @@ function device(ua: string | null) {
 
 export function SettingsView(props: Props) {
   const { api, errorText } = useApp(props);
-  const [load] = useState(() => () => Promise.all([api.get<Account>("/account"), api.get<Workspace>("/workspace"), api.get<SessionRow[]>("/account/sessions")]));
+  const [load] = useState(() => () => Promise.all([api.get<Account>("/account"), api.get<Workspace>("/workspace"), api.get<SessionRow[]>("/account/sessions"), api.get<{ google: boolean }>("/auth/providers")]));
   const { data, error, reload } = useLoad(load);
   if (!data) return error ? <Note note={{ ok: false, text: errorText(error) }} /> : <Loading />;
-  const [account, workspace, sessions] = data;
+  const [account, workspace, sessions, providers] = data;
   return (
     <div className="grid items-start gap-6 lg:grid-cols-2">
       <div className="space-y-6">
         <Profile {...props} account={account} reload={reload} />
         <Password {...props} account={account} reload={reload} />
+        {(providers.google || account.googleEmail) && <Google {...props} account={account} reload={reload} />}
         <Sessions {...props} sessions={sessions} reload={reload} />
       </div>
       <div className="space-y-6">
@@ -150,6 +155,68 @@ function Password({ account, reload, ...app }: Props & { account: Account; reloa
           <Note note={note} />
         </form>
       )}
+    </Card>
+  );
+}
+
+/** Connects or disconnects "Continue with Google". Both need the password, like every change of a sign-in method. */
+function Google({ account, reload, pageLocale, ...app }: Props & { account: Account; reload: () => void }) {
+  const { t, api, busy, note, setNote, run } = useApp(app);
+  const connected = account.googleEmail;
+  const { messages } = app;
+
+  // Result of the round trip to Google: ?google=connected or ?error=google_<code>.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const params = new URLSearchParams(window.location.search);
+      const error = params.get("error");
+      if (params.get("google") === "connected") setNote({ ok: true, text: t("settings.googleConnected") });
+      else if (error?.startsWith("google_")) setNote({ ok: false, text: t(`errors.${error in messages.errors ? error : "generic"}` as never) });
+      else return;
+      window.history.replaceState(null, "", window.location.pathname);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [messages, setNote, t]);
+
+  return (
+    <Card testId="google-card">
+      <Title>{t("settings.google")}</Title>
+      <p className="mt-2 text-sm leading-relaxed text-ink-500 [overflow-wrap:anywhere]">{connected ? t("settings.googleOn", { email: connected }) : t("settings.googleOff")}</p>
+      {!account.hasPassword ? (
+        <p className="mt-2 text-sm leading-relaxed text-ink-500">{t("settings.googleOnly")}</p>
+      ) : (
+        <form
+          className="mt-4 space-y-4"
+          onSubmit={(e) => {
+            const form = e.currentTarget;
+            const { password } = values(e);
+            void run("google", async () => {
+              if (!connected) {
+                const { url } = await api.send<{ url: string }>("POST", "/auth/google/connect", { password, locale: pageLocale });
+                window.location.assign(url);
+                return;
+              }
+              await api.send("POST", "/auth/google/disconnect", { password });
+              form.reset();
+              reload();
+              return t("settings.googleDisconnected");
+            });
+          }}
+        >
+          <Labeled label={t("settings.confirmPassword")}>
+            <input name="password" type="password" autoComplete="current-password" required maxLength={200} className={inputClass} />
+          </Labeled>
+          {connected ? (
+            <button className={buttonClass("secondary")} disabled={!!busy}>{t("settings.googleDisconnect")}</button>
+          ) : (
+            <button className={`${googleButtonClass} w-full sm:w-auto`} disabled={!!busy}>
+              <GoogleMark />
+              {t("settings.googleConnect")}
+            </button>
+          )}
+        </form>
+      )}
+      <div className="mt-3"><Note note={note} /></div>
     </Card>
   );
 }

@@ -28,7 +28,9 @@ marked 🔒: generate or paste them directly in Railway and never send them in c
 | `WEBHOOK_EVENT_RETENTION_DAYS` | NEW, optional | `30` | Settled webhook payloads are deleted after N days (0 = keep) |
 | `GOOGLE_CLIENT_ID` | NEW, for Google | from Google Cloud → Credentials | Not secret, but keep in Railway |
 | `GMAIL_READ_ENABLED` | optional, default `false` | leave unset | `true` requests the restricted `gmail.readonly` scope — only after Google verification + CASA |
-| `GOOGLE_CLIENT_SECRET` 🔒 | NEW, for Google | from Google Cloud → Credentials | Redirect URIs: `https://api.telzyra.com/v1/oauth/google/callback` (Sheets/Gmail) and `https://api.telzyra.com/v1/auth/google/callback` (Continue with Google) |
+| `GOOGLE_CLIENT_SECRET` 🔒 | NEW, for Google | from Google Cloud → Credentials | Redirect URI: `https://api.telzyra.com/v1/auth/google/callback` (Continue with Google) |
+| `GOOGLE_REDIRECT_URI` | NEW, recommended | `https://api.telzyra.com/v1/auth/google/callback` | Must equal the URI registered in Google Cloud. Empty = `PUBLIC_API_URL` + `/v1/auth/google/callback` |
+| `GOOGLE_INTEGRATIONS_ENABLED` | optional, default `false` | leave unset | `true` turns on the Google Sheets/Gmail connectors: sensitive scopes, Google verification and the extra redirect URI `https://api.telzyra.com/v1/oauth/google/callback` |
 | `SLACK_CLIENT_ID`, `SLACK_CLIENT_SECRET` 🔒, `SLACK_SIGNING_SECRET` 🔒 | later | Slack app | |
 | `NOTION_CLIENT_ID`, `NOTION_CLIENT_SECRET` 🔒, `NOTION_WEBHOOK_VERIFICATION_TOKEN` 🔒 | later | Notion integration | |
 | `HUBSPOT_CLIENT_ID`, `HUBSPOT_CLIENT_SECRET` 🔒, `HUBSPOT_APP_ID` | later | HubSpot app | |

@@ -52,7 +52,7 @@ createServer(async (req, res) => {
     }
     if (req.method === "POST" && req.url === "/google/code") {
       const code = `e2e-code-${Math.random().toString(36).slice(2)}`;
-      state.google.codes.add(code);
+      state.google.codes.set(code, body);
       return json(res, 200, { code });
     }
     if (req.method === "POST" && req.url === "/telegram/incoming") return json(res, 200, { updateId: pushTelegramMessage(state, body) });

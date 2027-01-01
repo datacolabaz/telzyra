@@ -8,6 +8,9 @@ const hex32 = z
   .string()
   .regex(/^[0-9a-fA-F]{64}$/, "must be 64 hex characters (32 bytes)");
 
+/** Route of the Google sign-in callback (auth.routes.ts). */
+export const GOOGLE_LOGIN_CALLBACK_PATH = "/v1/auth/google/callback";
+
 const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().positive().default(4000),
@@ -49,6 +52,26 @@ const schema = z.object({
   // ── Provider apps (all optional: a provider without credentials shows as "not configured") ──
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
+  /**
+   * Redirect URI of "Continue with Google", exactly as registered in Google Cloud.
+   * Empty = PUBLIC_API_URL + /v1/auth/google/callback.
+   */
+  GOOGLE_REDIRECT_URI: z
+    .string()
+    .optional()
+    .transform((v) => v || undefined)
+    .refine((v) => !v || (URL.canParse(v) && new URL(v).pathname === GOOGLE_LOGIN_CALLBACK_PATH && (v.startsWith("https://") || v.startsWith("http://localhost:"))), {
+      message: `must be https://<api domain>${GOOGLE_LOGIN_CALLBACK_PATH}`,
+    }),
+  /**
+   * Google Sheets and Gmail connectors. They share the OAuth client with "Continue with Google" but ask for
+   * sensitive scopes, which need Google's verification. Off by default: sign-in alone uses only openid, email
+   * and profile. A string (or undefined) because connectors list it in `requiredEnv`.
+   */
+  GOOGLE_INTEGRATIONS_ENABLED: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => (v === "true" ? v : undefined)),
   SLACK_CLIENT_ID: z.string().optional(),
   SLACK_CLIENT_SECRET: z.string().optional(),
   SLACK_SIGNING_SECRET: z.string().optional(),

@@ -47,7 +47,7 @@ cd backend
 cp .env.example .env            # first time only
 # edit .env:
 #   CREDENTIALS_KEY=<run: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))">
-#   GOOGLE_CLIENT_ID=<from step 2>      GOOGLE_CLIENT_SECRET=<from step 2>
+#   GOOGLE_CLIENT_ID=<from step 2>      GOOGLE_CLIENT_SECRET=<from step 2>      GOOGLE_INTEGRATIONS_ENABLED=true
 #   (keep DATABASE_URL, APP_URL, CORS_ORIGINS, PUBLIC_API_URL as in the example; COOKIE_DOMAIN empty)
 npx prisma migrate deploy
 npm run doctor                  # must end with "All checks passed."
@@ -83,7 +83,7 @@ npm run dev
 
 | Symptom | Cause / fix |
 |---|---|
-| Google Sheets shows "Not configured" | `GOOGLE_CLIENT_ID/SECRET` missing in `backend/.env`; restart `npm run dev` |
+| Google Sheets shows "Not configured" | `GOOGLE_CLIENT_ID/SECRET` missing or `GOOGLE_INTEGRATIONS_ENABLED` not `true` in `backend/.env`; restart `npm run dev` |
 | Google: `redirect_uri_mismatch` | Redirect URI in Google Cloud must be exactly `http://localhost:4000/v1/oauth/google/callback` |
 | Google: `access_denied` / "app is being tested" | Add your account under *Audience → Test users* |
 | Back in Telzyra with "signed in with a different account" | Start the connection again in the same browser where you are logged in to Telzyra |

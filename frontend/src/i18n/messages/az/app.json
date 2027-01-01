@@ -347,7 +347,15 @@
     "billing.same_plan": "Bu plan artıq sizdədir.",
     "billing.no_subscription": "Abunəlik tapılmadı.",
     "billing.provider_unavailable": "Ödəniş xidməti cavab vermir. Heç bir məbləğ tutulmayıb.",
-    "execution.still_running": "Bu icra hələ bitməyib."
+    "execution.still_running": "Bu icra hələ bitməyib.",
+    "google_denied": "Google ilə giriş ləğv edildi.",
+    "google_invalid_state": "Google giriş linkinin vaxtı bitib və ya başqa brauzerdə açılıb. Yenidən cəhd edin.",
+    "google_exchange_failed": "Google ilə giriş alınmadı. Yenidən cəhd edin.",
+    "google_email_unverified": "Google e-poçt ünvanınız təsdiqlənməyib, ona görə onunla daxil olmaq mümkün deyil.",
+    "google_unavailable": "Google ilə giriş hazırda əlçatan deyil.",
+    "google_no_workspace": "Hesabınızın iş sahəsi yoxdur. Dəstək ilə əlaqə saxlayın.",
+    "google_account_conflict": "Bu e-poçt ünvanlı hesaba bu Google hesabını qoşmaq mümkün deyil. Əvvəlki üsulla daxil olun və ya “Şifrəni unutmusunuz?” seçin.",
+    "google_already_linked": "Bu Google hesabı artıq başqa Telzyra hesabına qoşulub."
   },
   "settings": {
     "title": "Parametrlər",
@@ -387,7 +395,15 @@
     "dangerBody": "Hesabınızı, yeganə üzvü olduğunuz iş sahəsini, iş axınlarını, qoşulmaları, icra tarixçəsini və saxlanılan məlumatları silir. Bunu geri qaytarmaq mümkün deyil.",
     "confirmPassword": "Təsdiq üçün şifrənizi daxil edin",
     "confirmEmail": "Təsdiq üçün e-poçt ünvanınızı daxil edin",
-    "deleteAccount": "Hesabımı sil"
+    "deleteAccount": "Hesabımı sil",
+    "google": "Google ilə giriş",
+    "googleOn": "Qoşulub: {email}",
+    "googleOff": "Google hesabınızı qoşun və şifrəsiz daxil olun.",
+    "googleOnly": "Hesabınıza yalnız Google ilə daxil olursunuz. Google-u ayırmaq üçün əvvəlcə giriş səhifəsində “Şifrəni unutmusunuz?” ilə şifrə təyin edin.",
+    "googleConnect": "Google hesabını qoş",
+    "googleDisconnect": "Google hesabını ayır",
+    "googleConnected": "Google hesabı qoşuldu.",
+    "googleDisconnected": "Google hesabı ayrıldı. Digər cihazlardan çıxış edildi."
   },
   "notifications": {
     "title": "Bildirişlər",

@@ -28,6 +28,7 @@ export default async function LoginPage() {
           locale={locale}
           apiUrl={SITE.publicApiUrl}
           errors={errors}
+          linkLabels={{ info: t("social.linkInfo"), submit: t("social.linkSubmit"), cancel: t("social.linkCancel") }}
           labels={{
             submit: t("login.submit"),
             submitting: t("status.submitting"),

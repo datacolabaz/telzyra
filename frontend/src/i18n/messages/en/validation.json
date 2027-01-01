@@ -21,5 +21,9 @@
   "google_unavailable": "Google sign-in is not available right now.",
   "google_no_workspace": "Your account has no workspace. Please contact support.",
   "auth.link_invalid": "This link has expired or was already used.",
-  "email.unavailable": "We cannot send email right now. Write to hello@telzyra.com and we will help."
+  "email.unavailable": "We cannot send email right now. Write to hello@telzyra.com and we will help.",
+  "auth.wrong_password": "The password is incorrect.",
+  "google_account_conflict": "This Google account cannot be connected to the account with this email address. Log in the way you did before, or use “Forgot password”.",
+  "google_already_linked": "This Google account is already connected to another Telzyra account.",
+  "account.no_password": "This Google account cannot be connected to the account with this email address. Log in the way you did before, or use “Forgot password”."
 }

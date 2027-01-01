@@ -13,6 +13,8 @@ export type AuditAction =
   | "auth.password_changed"
   | "auth.email_verified"
   | "auth.sessions_revoked"
+  | "auth.google_linked"
+  | "auth.google_unlinked"
   | "account.updated"
   | "account.deleted"
   | "workspace.updated"

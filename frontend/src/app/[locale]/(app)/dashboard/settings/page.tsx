@@ -8,5 +8,5 @@ export const generateMetadata = () => buildMetadata("dashboard", "/dashboard/set
 
 export default function SettingsPage() {
   const languages = ACTIVE_LOCALES.map((code) => ({ code, nativeName: LOCALES[code].nativeName }));
-  return <AppPage path="/dashboard/settings" section="settings" render={(p, _s, locale) => <SettingsView {...p} languages={languages} loginHref={localizedPath(locale, "/login")} />} />;
+  return <AppPage path="/dashboard/settings" section="settings" render={(p, _s, locale) => <SettingsView {...p} languages={languages} loginHref={localizedPath(locale, "/login")} pageLocale={locale} />} />;
 }

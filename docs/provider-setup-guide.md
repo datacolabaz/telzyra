@@ -41,7 +41,7 @@ shown as "Not configured" in the UI and cannot be connected.
 3. **Credentials → Create OAuth client ID → Web application**.
    Authorized redirect URI: **`https://api.telzyra.com/v1/oauth/google/callback`**
    (local: `http://localhost:4000/v1/oauth/google/callback`).
-4. Railway backend variables: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
+4. Railway backend variables: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_INTEGRATIONS_ENABLED=true`.
 5. Verification: while the app is in *Testing*, only listed test users can connect and refresh tokens
    expire after 7 days. `spreadsheets` and `gmail.send` are *sensitive* scopes (Google verification).
    `gmail.readonly` is *restricted*: public use requires verification **and an annual third-party
@@ -52,20 +52,26 @@ shown as "Not configured" in the UI and cannot be connected.
 
 ## Continue with Google (sign-in to Telzyra)
 
-Uses the same Google OAuth client as Sheets/Gmail — no new secrets. Add a second **Authorized redirect URI** to that client:
+1. **Google Auth Platform → Branding**: app name "Telzyra", support e-mail, home page `https://telzyra.com`,
+   privacy policy `https://telzyra.com/privacy`, terms `https://telzyra.com/terms`, authorized domain `telzyra.com`.
+2. **Audience**: External. While the app is in *Testing*, only listed test users can sign in; publish it for everyone.
+3. **Data access**: only `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile` (non-sensitive).
+4. **Clients → Web application**:
 
-| Environment | Redirect URI |
-|---|---|
-| Local | `http://localhost:4000/v1/auth/google/callback` |
-| Production | `https://api.telzyra.com/v1/auth/google/callback` |
+| Environment | Authorized JavaScript origins | Authorized redirect URI |
+|---|---|---|
+| Production | `https://telzyra.com`, `https://www.telzyra.com` | `https://api.telzyra.com/v1/auth/google/callback` |
+| Local | `http://localhost:3000` | `http://localhost:4000/v1/auth/google/callback` |
 
-Scopes: `openid email profile` only (non-sensitive, no Google verification needed for these). The button appears on
-/login and /register when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set (`GET /v1/auth/providers`).
+5. Railway backend variables: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`. The button is hidden
+   until the first two are set (`GET /v1/auth/providers`). The Sheets/Gmail connectors share the client and stay off
+   unless `GOOGLE_INTEGRATIONS_ENABLED=true`.
 
-Behaviour: a linked Google identity signs in; otherwise an account with the same **Google-verified** email is linked
-(if that account's email was never verified, its password is removed and its sessions are revoked — protects against
-pre-registered look-alike accounts); otherwise a new account + workspace is created without a password. Google tokens
-are used once to read the profile and are not stored. Code: `backend/src/auth/google-login.ts`.
+Behaviour: a linked Google identity signs in. An account with the same email is **never linked on the email alone**: the
+login page asks for that account's password first. Otherwise a new account + workspace is created without a password.
+Settings → *Google sign-in* connects or disconnects Google (password required; disconnecting logs out other devices).
+The ID token's issuer, audience, expiry and nonce are checked; Google tokens are not stored, so revoking access in the
+Google account only means Google asks for consent again at the next sign-in. Code: `backend/src/auth/google-login.ts`.
 
 ## Slack
 

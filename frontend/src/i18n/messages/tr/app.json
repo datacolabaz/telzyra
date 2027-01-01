@@ -347,7 +347,15 @@
     "billing.same_plan": "Bu plan zaten sizde.",
     "billing.no_subscription": "Abonelik bulunamadı.",
     "billing.provider_unavailable": "Ödeme hizmeti yanıt vermiyor. Ücret alınmadı.",
-    "execution.still_running": "Bu çalıştırma henüz bitmedi."
+    "execution.still_running": "Bu çalıştırma henüz bitmedi.",
+    "google_denied": "Google ile giriş iptal edildi.",
+    "google_invalid_state": "Google giriş bağlantısının süresi doldu veya başka bir tarayıcıda açıldı. Lütfen tekrar deneyin.",
+    "google_exchange_failed": "Google ile giriş başarısız oldu. Lütfen tekrar deneyin.",
+    "google_email_unverified": "Google e-posta adresiniz doğrulanmamış, bu nedenle giriş için kullanılamaz.",
+    "google_unavailable": "Google ile giriş şu anda kullanılamıyor.",
+    "google_no_workspace": "Hesabınızın çalışma alanı yok. Lütfen destekle iletişime geçin.",
+    "google_account_conflict": "Bu Google hesabı, bu e-posta adresine sahip hesaba bağlanamıyor. Önceki yönteminizle giriş yapın veya “Şifremi unuttum”u kullanın.",
+    "google_already_linked": "Bu Google hesabı zaten başka bir Telzyra hesabına bağlı."
   },
   "settings": {
     "title": "Ayarlar",
@@ -387,7 +395,15 @@
     "dangerBody": "Hesabınızı ve tek üyesi olduğunuz çalışma alanını siler: iş akışları, bağlantılar, geçmiş ve kayıtlı veriler. Bu işlem geri alınamaz.",
     "confirmPassword": "Onaylamak için şifrenizi girin",
     "confirmEmail": "Onaylamak için e-posta adresinizi girin",
-    "deleteAccount": "Hesabımı sil"
+    "deleteAccount": "Hesabımı sil",
+    "google": "Google ile giriş",
+    "googleOn": "Bağlı: {email}",
+    "googleOff": "Şifresiz giriş yapmak için Google hesabınızı bağlayın.",
+    "googleOnly": "Hesabınıza yalnızca Google ile giriş yapıyorsunuz. Bağlantıyı kesmek için önce giriş sayfasındaki “Şifremi unuttum” ile şifre belirleyin.",
+    "googleConnect": "Google hesabını bağla",
+    "googleDisconnect": "Google bağlantısını kes",
+    "googleConnected": "Google hesabı bağlandı.",
+    "googleDisconnected": "Google bağlantısı kesildi. Diğer cihazlardan çıkış yapıldı."
   },
   "notifications": {
     "title": "Bildirimler",

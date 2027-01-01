@@ -98,6 +98,7 @@ printf 'APP_URL=%s\nCORS_ORIGINS=%s\n' "$APP_URL" "$APP_URL" >> "$ENV.tmp"
 mv "$ENV.tmp" "$ENV"
 set_default PUBLIC_API_URL http://localhost:4000
 set_default TELEGRAM_TRIGGER_MODE polling
+set_default GOOGLE_INTEGRATIONS_ENABLED true
 set_default LOG_LEVEL info
 set_default TRUST_PROXY 0
 grep -q '^COOKIE_DOMAIN=..*' "$ENV" && die "COOKIE_DOMAIN must be empty for localhost (edit backend/.env)"

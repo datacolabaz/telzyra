@@ -9,7 +9,7 @@ import { requireAuth } from "./middleware.js";
 import { csrfTokenFor, cookieOptions, type SessionService } from "./session.service.js";
 import { env } from "../config/env.js";
 import type { CredentialCipher } from "../security/crypto.js";
-import { GOOGLE_LOGIN_COOKIE, GoogleLoginError, GoogleLoginService, googleLoginEnabled, toLocale } from "./google-login.js";
+import { GOOGLE_FLOW_TTL_MS, GOOGLE_LINK_COOKIE, GOOGLE_LOGIN_COOKIE, GoogleLoginError, GoogleLoginService, googleLoginEnabled, toLocale, type GoogleFlow } from "./google-login.js";
 
 /**
  * /v1/auth
@@ -19,6 +19,8 @@ import { GOOGLE_LOGIN_COOKIE, GoogleLoginError, GoogleLoginService, googleLoginE
  *   GET  /me        → 200 { user, workspace, role, csrfToken }
  *   GET  /providers → 200 { google: boolean }  (which sign-in buttons to show)
  *   GET  /google/start, /google/callback → "Continue with Google" (see google-login.ts)
+ *   GET  /google/link → { email } of the account waiting to be linked, POST { password } links and signs in
+ *   POST /google/connect { password, locale } → { url }, POST /google/disconnect { password } (session + CSRF)
  */
 export function authRouter(deps: { db: Db; sessions: SessionService; audit: AuditService; cipher: CredentialCipher; rateLimitMax?: number; google?: GoogleLoginService; account?: AccountService }) {
   const { db, sessions, audit } = deps;
@@ -109,42 +111,93 @@ export function authRouter(deps: { db: Db; sessions: SessionService; audit: Audi
     for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
     return u.toString();
   };
-  const loginPath = (locale: string) => (locale === "en" ? "/login" : `/${locale}/login`);
-  const dashboardPath = (locale: string) => (locale === "en" ? "/dashboard" : `/${locale}/dashboard`);
-  const stateCookie = () => ({ ...cookieOptions(), maxAge: 10 * 60 * 1000 });
+  const localized = (locale: string, path: string) => (locale === "en" ? path : `/${locale}${path}`);
+  const flowCookie = () => ({ ...cookieOptions(), maxAge: GOOGLE_FLOW_TTL_MS });
+  const clearFlowCookie = (res: import("express").Response, name: string) => res.clearCookie(name, { ...cookieOptions(), maxAge: undefined });
   const googleLimiter = limiter((req) => `google:${ip(req)}`);
+  const googlePasswordLimiter = limiter((req) => `google-password:${ip(req)}`);
 
   router.get("/google/start", googleLimiter, (req, res) => {
     const locale = toLocale(req.query.locale); // whitelisted: it ends up in a redirect URL
     try {
-      const { url, cookie } = google.start(locale);
-      res.cookie(GOOGLE_LOGIN_COOKIE, cookie, stateCookie());
+      const { url, cookie } = google.start({ locale });
+      res.cookie(GOOGLE_LOGIN_COOKIE, cookie, flowCookie());
       res.set("Cache-Control", "no-store").redirect(302, url);
     } catch {
-      res.redirect(303, appUrl(loginPath(locale), { error: "google_unavailable" }));
+      res.redirect(303, appUrl(localized(locale, "/login"), { error: "google_unavailable" }));
     }
   });
 
   router.get("/google/callback", googleLimiter, async (req, res) => {
     const query = Object.fromEntries(Object.entries(req.query).filter(([, v]) => typeof v === "string")) as Record<string, string>;
     const cookie = req.cookies?.[GOOGLE_LOGIN_COOKIE] as string | undefined;
-    res.clearCookie(GOOGLE_LOGIN_COOKIE, { ...cookieOptions(), maxAge: undefined });
-    let locale: string = "en";
+    clearFlowCookie(res, GOOGLE_LOGIN_COOKIE);
+    res.set("Cache-Control", "no-store");
+    let flow: GoogleFlow = { locale: "en" };
     try {
       const verified = await google.verifyCallback(query, cookie);
-      locale = verified.locale;
-      const { user, workspace, created, linked } = await google.resolveAccount(verified.profile, verified.locale);
+      flow = verified.flow;
+      if (flow.connectSessionId) {
+        await google.finishConnect(req.auth, verified.profile, flow);
+        await audit.record({ action: "auth.google_linked", actorUserId: req.auth!.userId, workspaceId: req.auth!.workspaceId }, req);
+        return res.redirect(303, appUrl(localized(flow.locale, "/dashboard/settings"), { google: "connected" }));
+      }
+      const account = await google.resolveAccount(verified.profile, flow);
+      if (account.pendingLink !== undefined) {
+        res.cookie(GOOGLE_LINK_COOKIE, account.pendingLink, flowCookie());
+        return res.redirect(303, appUrl(localized(flow.locale, "/login"), { google: "link" }));
+      }
+      const { user, workspace, created } = account;
       const { token } = await sessions.create({ userId: user.id, workspaceId: workspace.id, ip: req.ip, userAgent: req.get("user-agent") });
       sessions.setCookie(res, token);
-      const action = created ? "auth.registered" : "auth.login.success";
-      await audit.record({ action, actorUserId: user.id, workspaceId: workspace.id, metadata: { method: "google", linked } }, req);
-      res.set("Cache-Control", "no-store").redirect(303, appUrl(dashboardPath(toLocale(user.locale || locale))));
+      await audit.record({ action: created ? "auth.registered" : "auth.login.success", actorUserId: user.id, workspaceId: workspace.id, metadata: { method: "google" } }, req);
+      res.redirect(303, appUrl(localized(toLocale(user.locale), "/dashboard")));
     } catch (err) {
       const code = err instanceof GoogleLoginError ? err.code : "exchange_failed";
-      if (err instanceof GoogleLoginError && err.locale) locale = err.locale;
-      if (!(err instanceof GoogleLoginError)) req.log?.error({ err }, "google login failed");
+      if (err instanceof GoogleLoginError) flow = err.flow ?? flow;
+      else req.log?.error({ err }, "google login failed");
       await audit.record({ action: "auth.login.failed", metadata: { method: "google", reason: code } }, req).catch(() => {});
-      res.set("Cache-Control", "no-store").redirect(303, appUrl(loginPath(locale), { error: `google_${code}` }));
+      res.redirect(303, appUrl(localized(flow.locale, flow.connectSessionId ? "/dashboard/settings" : "/login"), { error: `google_${code}` }));
+    }
+  });
+
+  router.get("/google/link", (req, res, next) => {
+    const pending = google.pendingLink(req.cookies?.[GOOGLE_LINK_COOKIE]);
+    if (!pending) return next(Errors.notFound());
+    res.set("Cache-Control", "no-store").json({ email: pending.email });
+  });
+
+  router.post("/google/link", googlePasswordLimiter, async (req, res, next) => {
+    try {
+      const { user, workspace } = await google.confirmLink(req.cookies?.[GOOGLE_LINK_COOKIE], req.body?.password);
+      const { token } = await sessions.create({ userId: user.id, workspaceId: workspace.id, ip: req.ip, userAgent: req.get("user-agent") });
+      clearFlowCookie(res, GOOGLE_LINK_COOKIE);
+      sessions.setCookie(res, token);
+      await audit.record({ action: "auth.google_linked", actorUserId: user.id, workspaceId: workspace.id }, req);
+      await audit.record({ action: "auth.login.success", actorUserId: user.id, workspaceId: workspace.id, metadata: { method: "google" } }, req);
+      res.status(204).end();
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post("/google/connect", requireAuth, googlePasswordLimiter, async (req, res, next) => {
+    try {
+      const { url, cookie } = await google.startConnect(req.auth!, req.body?.password, req.body?.locale);
+      res.cookie(GOOGLE_LOGIN_COOKIE, cookie, flowCookie());
+      res.set("Cache-Control", "no-store").json({ url });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post("/google/disconnect", requireAuth, googlePasswordLimiter, async (req, res, next) => {
+    try {
+      await google.disconnect(req.auth!, req.body?.password);
+      await audit.record({ action: "auth.google_unlinked", actorUserId: req.auth!.userId, workspaceId: req.auth!.workspaceId }, req);
+      res.status(204).end();
+    } catch (err) {
+      next(err);
     }
   });
 

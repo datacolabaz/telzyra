@@ -55,10 +55,11 @@ console.log("\nGoogle (Sheets/Gmail + Continue with Google)");
 if (env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) {
   ok("GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set");
   if (!/\.apps\.googleusercontent\.com$/.test(env.GOOGLE_CLIENT_ID)) warn("GOOGLE_CLIENT_ID does not look like a Google OAuth client id");
-  console.log("    Authorized redirect URIs to register in Google Cloud (both):");
-  console.log(`      ${redirectUriFor("google")}   (Sheets/Gmail connections)`);
+  console.log("    Authorized redirect URIs to register in Google Cloud:");
   console.log(`      ${googleLoginRedirectUri()}   (Continue with Google sign-in)`);
-} else bad("GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET missing — Google Sheets will show “Not configured”");
+  if (env.GOOGLE_INTEGRATIONS_ENABLED) console.log(`      ${redirectUriFor("google")}   (Sheets/Gmail connections)`);
+  else warn("GOOGLE_INTEGRATIONS_ENABLED is not true — Google Sheets and Gmail show “Not configured”");
+} else bad("GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET missing — no “Continue with Google”, Sheets or Gmail");
 
 console.log("\nOutbound network");
 for (const [name, url] of [["Telegram API", "https://api.telegram.org/"], ["Google OAuth", "https://oauth2.googleapis.com/"], ["Google Sheets API", "https://sheets.googleapis.com/"]] as const) {

@@ -49,6 +49,8 @@ model UserIdentity {
   createdAt DateTime @default(now())
 
   @@unique([provider, subject])
+  /// One identity per provider and account.
+  @@unique([userId, provider])
   @@index([userId])
   @@map("user_identities")
 }

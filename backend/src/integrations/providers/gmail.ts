@@ -173,7 +173,7 @@ export function buildGmail(readEnabled: boolean): ConnectorDefinition {
     description: readEnabled ? "Send email and react to new messages in Gmail." : "Send email from your Gmail account.",
     category: "communication",
     auth: { type: "oauth2", provider: "google", scopes: readEnabled ? [...SEND_SCOPES, READ_SCOPE] : SEND_SCOPES },
-    requiredEnv: ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"],
+    requiredEnv: ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_INTEGRATIONS_ENABLED"],
     rateLimit: { note: "Quota units per user per second (send = 100 units); 429 is retried with backoff." },
     mapError: googleMapError("gmail"),
     test: (ctx) => googleIdentity(ctx),

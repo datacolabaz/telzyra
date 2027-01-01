@@ -13,7 +13,8 @@ export interface FakeState {
     sent: Array<{ method: string; body: Record<string, unknown> }>;
   };
   google: {
-    codes: Set<string>;
+    /** One-time code -> ID token claims the browser "chose" on the consent page. */
+    codes: Map<string, Record<string, unknown>>;
     refreshCount: number;
     sheets: Record<string, Record<string, unknown[][]>>; // spreadsheetId -> sheet -> rows
   };
@@ -22,7 +23,7 @@ export interface FakeState {
 export function createFakeState(): FakeState {
   return {
     telegram: { validTokenPattern: /^\d{5,}:[A-Za-z0-9_-]{20,}$/, webhookUrl: null, nextUpdateId: 1000, pending: [], sent: [] },
-    google: { codes: new Set(), refreshCount: 0, sheets: { "1E2eSheetLeads000000": { Leads: [["Username", "Message", "Chat"]] } } },
+    google: { codes: new Map(), refreshCount: 0, sheets: { "1E2eSheetLeads000000": { Leads: [["Username", "Message", "Chat"]] } } },
   };
 }
 
@@ -79,9 +80,12 @@ export function fakeProviderHandlers(state: FakeState) {
       if (f.get("client_id") !== process.env.GOOGLE_CLIENT_ID || f.get("client_secret") !== process.env.GOOGLE_CLIENT_SECRET) return HttpResponse.json({ error: "invalid_client" }, { status: 401 });
       if (f.get("grant_type") === "authorization_code") {
         const code = f.get("code") ?? "";
-        if (!g.codes.has(code) || !f.get("code_verifier")) return HttpResponse.json({ error: "invalid_grant" }, { status: 400 });
+        const claims = g.codes.get(code);
+        if (!claims || !f.get("code_verifier")) return HttpResponse.json({ error: "invalid_grant" }, { status: 400 });
         g.codes.delete(code);
-        return HttpResponse.json({ access_token: "ya29.e2e-access-1", refresh_token: "1//e2e-refresh", expires_in: 3599, token_type: "Bearer", scope: "openid https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/spreadsheets" });
+        const payload = { iss: "https://accounts.google.com", aud: process.env.GOOGLE_CLIENT_ID, exp: Math.floor(Date.now() / 1000) + 3600, email_verified: true, ...claims };
+        const id_token = ["e30", Buffer.from(JSON.stringify(payload)).toString("base64url"), "sig"].join(".");
+        return HttpResponse.json({ id_token, access_token: "ya29.e2e-access-1", refresh_token: "1//e2e-refresh", expires_in: 3599, token_type: "Bearer", scope: "openid https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/spreadsheets" });
       }
       if (f.get("grant_type") === "refresh_token" && f.get("refresh_token") === "1//e2e-refresh") {
         g.refreshCount++;

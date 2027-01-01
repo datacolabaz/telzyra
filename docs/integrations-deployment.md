@@ -22,7 +22,7 @@ webhook URLs are built from it; default is localhost). Optional:
 |---|---|
 | `RUN_WORKERS` | `false` to disable workers on an instance |
 | `POLL_INTERVAL_MINUTES` | Polling frequency (default 5) |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google Sheets, Gmail |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_INTEGRATIONS_ENABLED=true` | Google Sheets, Gmail |
 | `SLACK_CLIENT_ID`, `SLACK_CLIENT_SECRET`, `SLACK_SIGNING_SECRET` | Slack |
 | `NOTION_CLIENT_ID`, `NOTION_CLIENT_SECRET`, `NOTION_WEBHOOK_VERIFICATION_TOKEN` | Notion |
 | `HUBSPOT_CLIENT_ID`, `HUBSPOT_CLIENT_SECRET`, `HUBSPOT_APP_ID` | HubSpot |

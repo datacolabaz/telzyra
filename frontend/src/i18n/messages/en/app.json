@@ -347,7 +347,15 @@
     "billing.same_plan": "You already have this plan.",
     "billing.no_subscription": "No subscription found.",
     "billing.provider_unavailable": "The payment service is not responding. Nothing was charged.",
-    "execution.still_running": "This run has not finished yet."
+    "execution.still_running": "This run has not finished yet.",
+    "google_denied": "Google sign-in was cancelled.",
+    "google_invalid_state": "The Google sign-in link expired or was opened in another browser. Please try again.",
+    "google_exchange_failed": "Google sign-in failed. Please try again.",
+    "google_email_unverified": "Your Google email address is not verified, so it cannot be used to sign in.",
+    "google_unavailable": "Google sign-in is not available right now.",
+    "google_no_workspace": "Your account has no workspace. Please contact support.",
+    "google_account_conflict": "This Google account cannot be connected to the account with this email address. Log in the way you did before, or use “Forgot password”.",
+    "google_already_linked": "This Google account is already connected to another Telzyra account."
   },
   "settings": {
     "title": "Settings",
@@ -387,7 +395,15 @@
     "dangerBody": "Deletes your account, and your workspace if you are its only member: workflows, connections, run history and saved data. This cannot be undone.",
     "confirmPassword": "Enter your password to confirm",
     "confirmEmail": "Enter your email address to confirm",
-    "deleteAccount": "Delete my account"
+    "deleteAccount": "Delete my account",
+    "google": "Google sign-in",
+    "googleOn": "Connected: {email}",
+    "googleOff": "Connect your Google account to log in without a password.",
+    "googleOnly": "Google is your only way to log in. To disconnect it, first set a password with “Forgot password” on the login page.",
+    "googleConnect": "Connect Google account",
+    "googleDisconnect": "Disconnect Google",
+    "googleConnected": "Google account connected.",
+    "googleDisconnected": "Google account disconnected. Other devices were logged out."
   },
   "notifications": {
     "title": "Notifications",

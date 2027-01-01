@@ -11,7 +11,7 @@ interface Common {
   errors: Record<string, string>;
 }
 
-async function post(apiUrl: string, path: string, body: unknown): Promise<string | null> {
+export async function post(apiUrl: string, path: string, body: unknown): Promise<string | null> {
   try {
     const res = await fetch(`${apiUrl}/v1/auth/${path}`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     if (res.ok) return null;
@@ -29,11 +29,11 @@ function takeToken() {
   return token;
 }
 
-function Alert({ code, errors }: { code: string; errors: Record<string, string> }) {
+export function Alert({ code, errors }: { code: string; errors: Record<string, string> }) {
   return <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{interpolate(errors[code] ?? errors.unknown!, { min: 8 })}</p>;
 }
 
-const input = "mt-1.5 block h-11 w-full rounded-lg border border-ink-200 bg-white px-3 text-base text-ink-950 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 sm:h-10 sm:text-sm";
+export const input = "mt-1.5 block h-11 w-full rounded-lg border border-ink-200 bg-white px-3 text-base text-ink-950 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 sm:h-10 sm:text-sm";
 
 export function ForgotForm({ apiUrl, errors, labels }: Common & { labels: { email: string; submit: string; sent: string } }) {
   const [state, setState] = useState<{ busy?: boolean; sent?: boolean; error?: string }>({});

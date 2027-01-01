@@ -24,15 +24,29 @@ export async function registerUser(page: Page, label: string) {
 
 /** Google consent cannot be automated (and must not be bypassed for real accounts). In E2E the
  * provider is fake: the consent page is replaced by an immediate redirect back with a one-time code. */
-export async function fakeGoogleConsent(page: Page) {
-  await page.route("https://accounts.google.com/**", async (route) => {
-    const url = new URL(route.request().url());
-    const { code } = await control<{ code: string }>("/google/code", {});
+export type GoogleAccount = { sub: string; email: string; name: string };
+export async function fakeGoogleConsent(page: Page, account: GoogleAccount | "cancel" = { sub: "e2e-google-sub", email: "sheets.e2e@example.com", name: "E2E" }) {
+  const answer = async (authorizeUrl: string) => {
+    const url = new URL(authorizeUrl);
     const back = new URL(url.searchParams.get("redirect_uri")!);
     back.searchParams.set("state", url.searchParams.get("state")!);
-    back.searchParams.set("code", code);
-    back.searchParams.set("scope", url.searchParams.get("scope")!);
-    await route.fulfill({ status: 302, headers: { Location: back.toString() } });
+    if (account === "cancel") back.searchParams.set("error", "access_denied");
+    else {
+      const { code } = await control<{ code: string }>("/google/code", { ...account, nonce: url.searchParams.get("nonce") });
+      back.searchParams.set("code", code);
+      back.searchParams.set("scope", url.searchParams.get("scope")!);
+    }
+    return back.toString();
+  };
+  const START = "**/v1/auth/google/start**";
+  await page.unroute("https://accounts.google.com/**");
+  await page.unroute(START);
+  // Opened by the page itself (connections, Settings).
+  await page.route("https://accounts.google.com/**", async (route) => route.fulfill({ status: 302, headers: { Location: await answer(route.request().url()) } }));
+  // Sign-in reaches Google through a redirect of the API, which page.route cannot intercept: replace its target.
+  await page.route(START, async (route) => {
+    const response = await route.fetch({ maxRedirects: 0 });
+    await route.fulfill({ response, headers: { ...response.headers(), location: await answer(response.headers().location!) } });
   });
 }
 

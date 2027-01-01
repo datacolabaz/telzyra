@@ -141,8 +141,8 @@ export class AccountService {
   }
 
   async get(ctx: AuthContext) {
-    const u = await this.db.user.findUniqueOrThrow({ where: { id: ctx.userId }, include: { identities: { select: { provider: true } } } });
-    return { name: u.name, email: u.email, emailVerified: !!u.emailVerifiedAt, locale: u.locale, emailNotifications: u.emailNotifications, hasPassword: !!u.passwordHash, signInWith: u.identities.map((i) => i.provider), emailEnabled: this.mailer.enabled };
+    const u = await this.db.user.findUniqueOrThrow({ where: { id: ctx.userId }, include: { identities: { select: { provider: true, email: true } } } });
+    return { name: u.name, email: u.email, emailVerified: !!u.emailVerifiedAt, locale: u.locale, emailNotifications: u.emailNotifications, hasPassword: !!u.passwordHash, signInWith: u.identities.map((i) => i.provider), googleEmail: u.identities.find((i) => i.provider === "google")?.email ?? null, emailEnabled: this.mailer.enabled };
   }
 
   async update(ctx: AuthContext, input: unknown, req?: Request) {

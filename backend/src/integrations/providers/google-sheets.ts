@@ -44,7 +44,7 @@ export const googleSheets: ConnectorDefinition = {
   description: "Read, append and update rows in Google Sheets.",
   category: "productivity",
   auth: { type: "oauth2", provider: "google", scopes: ["openid", "https://www.googleapis.com/auth/userinfo.email", "https://www.googleapis.com/auth/spreadsheets"] },
-  requiredEnv: ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"],
+  requiredEnv: ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_INTEGRATIONS_ENABLED"],
   rateLimit: { note: "Per-minute read and write quotas per project and per user; 429 RESOURCE_EXHAUSTED is retried with exponential backoff." },
   mapError: googleMapError("google-sheets") as HttpClientMapError,
   test: (ctx) => googleIdentity(ctx),
