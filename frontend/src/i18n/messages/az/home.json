@@ -120,7 +120,7 @@
       },
       {
         "q": "Proqramlaşdırma bilikləri tələb olunurmu?",
-        "a": "Xeyr. İş axınları node-ları birləşdirmək və sahələri uyğunlaşdırmaqla vizual şəkildə qurulur. Texniki biliyiniz varsa, mürəkkəb hallar üçün vebhuklardan, HTTP sorğularından və xüsusi ifadələrdən də istifadə edə bilərsiniz."
+        "a": "Xeyr. İş axınlarını addımlar əlavə edib sahələrini doldurmaqla qurursunuz. Texniki biliyiniz varsa, mürəkkəb hallar üçün vebhuklardan və HTTP sorğularından da istifadə edə bilərsiniz."
       },
       {
         "q": "Hansı tətbiqləri qoşa bilərəm?",
@@ -138,6 +138,6 @@
   },
   "finalCta": {
     "title": "Növbəti avtomatlaşdırmanız buradan başlayır.",
-    "description": "Pulsuz hesab yaradın və iş axını redaktoru açılanda hazır olun."
+    "description": "Pulsuz hesab yaradın və ilk iş axınınızı şablondan qurun."
   }
 }

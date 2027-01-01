@@ -15,7 +15,11 @@ type SeoPage =
   | "dataDeletion"
   | "dashboard"
   | "login"
-  | "register";
+  | "register"
+  | "forgotPassword"
+  | "resetPassword"
+  | "verifyEmail"
+  | "pay";
 
 /**
  * Per-locale metadata: title, description, canonical, hreflang alternates, Open Graph.

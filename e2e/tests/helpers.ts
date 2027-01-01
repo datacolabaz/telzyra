@@ -35,3 +35,19 @@ export async function fakeGoogleConsent(page: Page) {
     await route.fulfill({ status: 302, headers: { Location: back.toString() } });
   });
 }
+
+/** Buys a plan through the app: fake Paddle checkout, then the signed webhook. */
+export async function buyPlan(page: Page, plan: string) {
+  await page.route("https://cdn.paddle.com/**", (r) =>
+    r.fulfill({ contentType: "text/javascript", body: "window.Paddle={Environment:{set(){}},Initialize(o){setTimeout(()=>o.eventCallback({name:'checkout.completed'}),300)}}" }));
+  await page.goto("/dashboard/billing");
+  await expect(page.getByTestId("current-plan")).toContainText("Free");
+  await page.getByRole("button", { name: `Choose ${plan}` }).click();
+  await expect(page).toHaveURL(/\/pay\?_ptxn=txn_/);
+  const id = new URL(page.url()).searchParams.get("_ptxn");
+  await expect(page).toHaveURL(/\/dashboard\/billing$/);
+  await expect(page.getByTestId("current-plan")).toContainText("Free"); // nothing changes before the webhook
+  expect(await control("/paddle/complete", { id })).toEqual({ status: 200 });
+  await page.reload();
+  await expect(page.getByTestId("current-plan")).toContainText(plan);
+}

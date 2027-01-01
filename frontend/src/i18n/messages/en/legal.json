@@ -3,7 +3,7 @@
   "contents": "Contents",
   "privacy": {
     "title": "Privacy Policy",
-    "intro": "This Privacy Policy explains what information Telzyra collects, why we collect it and what rights you have. Telzyra is currently in early access: the public website is live, and you can create an account. The workflow editor, app connections and payments are not open yet; we will update this policy before they launch.",
+    "intro": "This Privacy Policy explains what information Telzyra collects, why we collect it and what rights you have. Telzyra is currently in early access: you can create an account, build workflows and run them. App connections, AI steps and paid plans open step by step; the parts below about them apply once you can use them.",
     "sections": [
       {
         "h": "1. Who we are",
@@ -33,15 +33,17 @@
       {
         "h": "4. Information we process when you have an account",
         "p": [
-          "When you create a Telzyra account, we process the data below. Data about workflows, connections and payments is processed only once those features launch:"
+          "When you create a Telzyra account, we process the data below:"
         ],
         "list": [
           "Account data: your name, email address and password (stored only in hashed form).",
           "Login sessions: a strictly necessary cookie (tz_session) keeps you logged in for up to 30 days. For security we record the IP address and browser type of each login.",
-          "Workspace data: workflows you build, settings and team members you invite.",
+          "Workspace data: workflows you build, records your workflows save in the data store, settings, and the names and email addresses of members and people you invite.",
           "Connection credentials: access keys for apps you connect, stored encrypted.",
           "Execution data: inputs, outputs and logs of your workflow runs, kept for the period set by your plan.",
-          "Billing data: plan and payment status. Card details are handled by our payment provider and never stored by Telzyra."
+          "AI steps: if a workflow contains an AI step, the text you pass to it is sent to our AI provider to produce the result. Telzyra does not use it to train AI models.",
+          "Billing data: plan and payment status. Card details are handled by our payment provider and never stored by Telzyra.",
+          "Emails we send: account emails (confirmation, password reset, invitations) and alerts about failed workflows or limits. You can turn the alerts off in Settings."
         ]
       },
       {
@@ -71,10 +73,13 @@
         ],
         "list": [
           "Railway: application hosting (servers located in the United States).",
+          "Resend: delivery of account and notification emails.",
+          "Anthropic: processing of AI steps, only when a workflow contains one.",
+          "Paddle: sale of paid plans, payments, invoices and taxes, only when you buy a plan.",
           "Namecheap: domain and email forwarding.",
           "WhatsApp (Meta): only if you choose to contact us there."
         ],
-        "after": "We will list additional providers, such as payment and email delivery services, here before we start using them."
+        "after": "We will list any additional provider here before we start using it."
       },
       {
         "h": "8. International transfers",
@@ -85,7 +90,7 @@
       {
         "h": "9. How long we keep data",
         "p": [
-          "Preference cookies expire after 12 months. Technical logs are kept for a limited period for security purposes. Messages are kept as long as needed to handle your request. Account and workflow data will be kept while your account is active and deleted after you close it, unless the law requires us to keep it longer."
+          "Preference cookies expire after 12 months. Technical logs are kept for a limited period for security purposes. Messages are kept as long as needed to handle your request. Run history is deleted automatically after the period set by your plan (see the pricing page). Account and workflow data is kept while your account is active. You can delete your account yourself under Settings; the account and any workspace where you are the only member are then deleted right away, unless the law requires us to keep certain data longer. Backup copies expire on their own schedule."
         ]
       },
       {
@@ -103,7 +108,7 @@
       {
         "h": "12. Changes to this policy",
         "p": [
-          "We will update this policy as Telzyra develops, in particular before app connections and payments launch. The date at the top always shows the latest version."
+          "We will update this policy as Telzyra develops. The date at the top always shows the latest version."
         ]
       },
       {
@@ -159,7 +164,7 @@
       {
         "h": "6. Plans and payments",
         "p": [
-          "Paid plans are billed in advance for the selected monthly or yearly period, in the currency shown at checkout. Prices exclude applicable taxes. Plan limits are described on the pricing page. We will notify you before any price change takes effect for your plan. You can change or cancel your plan at any time; cancellation takes effect at the end of the current billing period. Refunds are provided where required by law."
+          "Paid plans are billed in advance for the selected monthly or yearly period, in the currency shown at checkout. Prices exclude applicable taxes. Plan limits are described on the pricing page. We will notify you before any price change takes effect for your plan. You can change or cancel your plan at any time; cancellation takes effect at the end of the current billing period. Refunds are provided where required by law. Paid plans are sold by our reseller Paddle.com, which acts as the merchant of record and handles payment, invoices and taxes; Paddle shows its own terms at checkout. An upgrade or downgrade takes effect at once and the price difference is charged or credited."
         ]
       },
       {
@@ -227,7 +232,7 @@
       {
         "h": "3. Delete everything",
         "p": [
-          "To delete your Telzyra account and all workspace data, or if you have any question, email hello@telzyra.com from the address of your account. We confirm within 30 days."
+          "You can delete your Telzyra account and all workspace data yourself under Settings → Delete account. If you cannot log in or have any question, email hello@telzyra.com from the address of your account. We confirm within 30 days."
         ]
       }
     ],

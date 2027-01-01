@@ -3,7 +3,7 @@
   "contents": "Mündəricat",
   "privacy": {
     "title": "Məxfilik siyasəti",
-    "intro": "Bu Məxfilik siyasəti Telzyra-nın hansı məlumatları topladığını, nə üçün topladığını və sizin hansı hüquqlarınızın olduğunu izah edir. Telzyra hazırda erkən giriş mərhələsindədir: sayt fəaliyyətdədir, hesab yaratmaq mümkündür. İş axını redaktoru, tətbiq qoşulmaları və ödənişlər hələ açılmayıb; onlar istifadəyə verilməzdən əvvəl bu siyasəti yeniləyəcəyik.",
+    "intro": "Bu Məxfilik siyasəti Telzyra-nın hansı məlumatları topladığını, bunun səbəbini və hüquqlarınızı izah edir. Telzyra hazırda erkən giriş mərhələsindədir: hesab yarada, iş axınları qura və icra edə bilərsiniz. Tətbiq qoşulmaları, süni intellekt addımları və ödənişli planlar mərhələlərlə açılır; aşağıda onlara aid hissələr həmin funksiyalardan istifadə edə bildiyiniz andan tətbiq olunur.",
     "sections": [
       {
         "h": "1. Biz kimik",
@@ -33,15 +33,17 @@
       {
         "h": "4. Hesabınız olduqda emal etdiyimiz məlumatlar",
         "p": [
-          "Telzyra hesabı yaratdıqda aşağıdakı məlumatları emal edirik. İş axınları, qoşulmalar və ödənişlərlə bağlı məlumatlar yalnız həmin imkanlar istifadəyə verildikdən sonra emal olunur:"
+          "Telzyra hesabı yaratdıqda aşağıdakı məlumatları emal edirik:"
         ],
         "list": [
           "Hesab məlumatları: adınız, e-poçt ünvanınız və şifrəniz (yalnız heşlənmiş formada saxlanılır).",
           "Giriş sessiyaları: zəruri cookie (tz_session) sizi 30 günə qədər sistemdə saxlayır. Təhlükəsizlik üçün hər girişin IP ünvanını və brauzer növünü qeyd edirik.",
-          "İş sahəsi məlumatları: qurduğunuz iş axınları, ayarlar və dəvət etdiyiniz komanda üzvləri.",
+          "İş sahəsi məlumatları: qurduğunuz iş axınları, onların məlumat anbarında saxladığı qeydlər, parametrlər, üzvlərin və dəvət etdiyiniz şəxslərin adı və e-poçt ünvanı.",
           "Qoşulma məlumatları: qoşduğunuz tətbiqlərin giriş açarları, şifrələnmiş şəkildə saxlanılır.",
           "İcra məlumatları: iş axınlarınızın giriş və çıxış məlumatları və logları, planınızda göstərilən müddət ərzində saxlanılır.",
-          "Ödəniş məlumatları: plan və ödəniş statusu. Kart məlumatlarını ödəniş provayderimiz emal edir, Telzyra onları heç vaxt saxlamır."
+          "Süni intellekt addımları: iş axınında belə addım varsa, ona ötürdüyünüz mətn nəticə almaq üçün süni intellekt provayderimizə göndərilir. Telzyra bu mətndən modellərin öyrədilməsi üçün istifadə etmir.",
+          "Ödəniş məlumatları: plan və ödəniş statusu. Kart məlumatlarını ödəniş provayderimiz emal edir, Telzyra onları heç vaxt saxlamır.",
+          "Göndərdiyimiz məktublar: hesab məktubları (təsdiq, şifrənin bərpası, dəvətlər) və uğursuz iş axınları və ya limitlər barədə xəbərdarlıqlar. Xəbərdarlıqları Parametrlərdə söndürə bilərsiniz."
         ]
       },
       {
@@ -71,10 +73,13 @@
         ],
         "list": [
           "Railway: tətbiqin hostinqi (serverlər ABŞ-da yerləşir).",
+          "Resend: hesab və bildiriş məktublarının göndərilməsi.",
+          "Anthropic: süni intellekt addımlarının emalı, yalnız iş axınında belə addım olduqda.",
+          "Paddle: ödənişli planların satışı, ödənişlər, fakturalar və vergilər, yalnız plan aldıqda.",
           "Namecheap: domen və e-poçt yönləndirməsi.",
           "WhatsApp (Meta): yalnız bizimlə orada əlaqə saxlamağı seçdiyiniz halda."
         ],
-        "after": "Ödəniş və e-poçt göndərmə kimi əlavə provayderlərdən istifadəyə başlamazdan əvvəl onları burada qeyd edəcəyik."
+        "after": "Yeni provayderləri istifadəyə başlamazdan əvvəl burada göstərəcəyik."
       },
       {
         "h": "8. Beynəlxalq ötürmə",
@@ -85,7 +90,7 @@
       {
         "h": "9. Məlumatları nə qədər saxlayırıq",
         "p": [
-          "Seçim cookie-lərinin müddəti 12 aydan sonra bitir. Texniki loglar təhlükəsizlik məqsədilə məhdud müddət saxlanılır. Mesajlar sorğunuzu həll etmək üçün lazım olduğu qədər saxlanılır. Hesab və iş axını məlumatları hesabınız aktiv olduğu müddətdə saxlanılacaq və qanun daha uzun saxlamağı tələb etmirsə, hesabı bağladıqdan sonra silinəcək."
+          "Seçim cookie-ləri 12 aydan sonra silinir. Texniki loglar təhlükəsizlik məqsədilə məhdud müddət saxlanılır. Mesajlar sorğunuzu cavablandırmaq üçün lazım olan müddətdə saxlanılır. İcra tarixçəsi planınızda göstərilən müddətdən sonra avtomatik silinir (qiymətlər səhifəsinə baxın). Hesab və iş axını məlumatları hesabınız aktiv olduqca saxlanılır. Hesabınızı Parametrlər bölməsində özünüz silə bilərsiniz; qanun müəyyən məlumatların daha uzun saxlanmasını tələb etmirsə, hesab və yeganə üzvü olduğunuz iş sahəsi dərhal silinir. Ehtiyat nüsxələr öz müddəti bitdikdə silinir."
         ]
       },
       {
@@ -103,7 +108,7 @@
       {
         "h": "12. Bu siyasətdə dəyişikliklər",
         "p": [
-          "Telzyra inkişaf etdikcə, xüsusilə tətbiq qoşulmaları və ödənişlər istifadəyə verilməzdən əvvəl bu siyasəti yeniləyəcəyik. Yuxarıdakı tarix həmişə son versiyanı göstərir."
+          "Telzyra inkişaf etdikcə bu siyasəti yeniləyəcəyik. Yuxarıdakı tarix həmişə son versiyanı göstərir."
         ]
       },
       {
@@ -159,7 +164,7 @@
       {
         "h": "6. Planlar və ödənişlər",
         "p": [
-          "Ödənişli planlar seçilmiş aylıq və ya illik dövr üçün əvvəlcədən, ödəniş zamanı göstərilən valyutada hesablanır. Qiymətlərə tətbiq olunan vergilər daxil deyil. Plan limitləri qiymətlər səhifəsində göstərilib. Planınızın qiyməti dəyişərsə, dəyişiklik qüvvəyə minməzdən əvvəl sizə xəbər verəcəyik. Planınızı istənilən vaxt dəyişə və ya ləğv edə bilərsiniz; ləğvetmə cari ödəniş dövrünün sonunda qüvvəyə minir. Pulun qaytarılması qanunun tələb etdiyi hallarda həyata keçirilir."
+          "Ödənişli planlar seçilmiş aylıq və ya illik dövr üçün əvvəlcədən, ödəniş zamanı göstərilən valyutada hesablanır. Qiymətlərə tətbiq olunan vergilər daxil deyil. Plan limitləri qiymətlər səhifəsində göstərilib. Planınızın qiyməti dəyişərsə, dəyişiklik qüvvəyə minməzdən əvvəl sizə xəbər verəcəyik. Planınızı istənilən vaxt dəyişə və ya ləğv edə bilərsiniz; ləğvetmə cari ödəniş dövrünün sonunda qüvvəyə minir. Pulun qaytarılması qanunun tələb etdiyi hallarda həyata keçirilir. Ödənişli planları satıcı tərəf (merchant of record) kimi çıxış edən tərəfdaşımız Paddle.com satır, ödəniş, faktura və vergiləri də o idarə edir; Paddle öz şərtlərini ödəniş zamanı göstərir. Plan dəyişikliyi dərhal qüvvəyə minir və qiymət fərqi tutulur və ya hesabınıza yazılır."
         ]
       },
       {
@@ -227,7 +232,7 @@
       {
         "h": "3. Hər şeyi silin",
         "p": [
-          "Telzyra hesabınızı və bütün iş sahəsi məlumatlarını silmək üçün və ya sualınız varsa, hesabınızın e-poçtundan hello@telzyra.com ünvanına yazın. 30 gün ərzində təsdiq edirik."
+          "Telzyra hesabınızı və bütün iş sahəsi məlumatlarını Parametrlər → Hesabı sil bölməsində özünüz silə bilərsiniz. Daxil ola bilmirsinizsə və ya sualınız varsa, hesabınızın ünvanından hello@telzyra.com ünvanına yazın. 30 gün ərzində təsdiq edirik."
         ]
       }
     ],

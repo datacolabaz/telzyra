@@ -15,6 +15,7 @@ import { createServices, jobHandlers } from "../../src/container.js";
 import { PgBossQueue } from "../../src/queue/queue.js";
 import { setDefaultBreaker } from "../../src/integrations/core/http.js";
 import { PgCircuitBreaker } from "../../src/integrations/core/shared-breaker.js";
+import { createSaasState, deliverPaddleEvent, fakeSaasHandlers } from "./fake-saas.js";
 import { createFakeState, fakeProviderHandlers, pushTelegramMessage } from "./fake-providers.js";
 
 if (env.NODE_ENV !== "test" || !/e2e/.test(new URL(env.DATABASE_URL).pathname)) {
@@ -22,15 +23,18 @@ if (env.NODE_ENV !== "test" || !/e2e/.test(new URL(env.DATABASE_URL).pathname)) 
 }
 
 let state = createFakeState();
-const mock = setupServer(...fakeProviderHandlers(state));
-mock.listen({ onUnhandledRequest: "error" });
+const saas = createSaasState(); // not cleared by /reset: spec files run side by side
+const mock = setupServer(...fakeProviderHandlers(state), ...fakeSaasHandlers(saas));
+// Requests to ourselves (webhook deliveries from the control API) are real.
+mock.listen({ onUnhandledRequest: (req, print) => (new URL(req.url).hostname === "127.0.0.1" ? undefined : print.error()) });
 
 const breaker = new PgCircuitBreaker(prisma);
 setDefaultBreaker(breaker);
 const queue = new PgBossQueue(env.DATABASE_URL);
 const services = createServices(prisma, cipher, queue, { breaker });
 await queue.start(jobHandlers(services), true);
-createApp({ db: prisma, services }).listen(env.PORT, "127.0.0.1", () => logger.info({ port: env.PORT }, "e2e api listening"));
+// Both spec files register users from one IP address, so the per-IP limits are raised here (they have their own tests).
+createApp({ db: prisma, services, rateLimitMax: 500 }).listen(env.PORT, "127.0.0.1", () => logger.info({ port: env.PORT }, "e2e api listening"));
 
 const json = (res: import("node:http").ServerResponse, code: number, body: unknown) => {
   res.writeHead(code, { "Content-Type": "application/json" });
@@ -43,7 +47,7 @@ createServer(async (req, res) => {
   try {
     if (req.method === "POST" && req.url === "/reset") {
       state = createFakeState();
-      mock.resetHandlers(...fakeProviderHandlers(state));
+      mock.resetHandlers(...fakeProviderHandlers(state), ...fakeSaasHandlers(saas));
       return json(res, 200, { ok: true });
     }
     if (req.method === "POST" && req.url === "/google/code") {
@@ -52,6 +56,16 @@ createServer(async (req, res) => {
       return json(res, 200, { code });
     }
     if (req.method === "POST" && req.url === "/telegram/incoming") return json(res, 200, { updateId: pushTelegramMessage(state, body) });
+    if (req.method === "POST" && req.url === "/mail") {
+      const found = saas.mails.filter((m) => m.to.includes(body.to) && (!body.subject || m.subject.includes(body.subject)));
+      return json(res, 200, { count: found.length, text: found.at(-1)?.text ?? null });
+    }
+    if (req.method === "POST" && req.url === "/paddle/complete") return json(res, 200, { status: await deliverPaddleEvent(saas, `http://127.0.0.1:${env.PORT}`, env.PADDLE_WEBHOOK_SECRET!, body.id) });
+    if (req.method === "POST" && req.url === "/schedule-now") {
+      // Makes every active schedule due and runs the minute tick (the test cannot wait until tomorrow 09:00).
+      await prisma.triggerState.updateMany({ where: { nextRunAt: { not: null } }, data: { nextRunAt: new Date(Date.now() - 1000) } });
+      return json(res, 200, { started: await services.schedules.tick() });
+    }
     if (req.method === "POST" && req.url === "/poll-now") {
       // Polls every active polling workflow immediately (the scheduler would do it within its interval).
       const due = await prisma.triggerState.findMany({ where: { workflow: { status: "ACTIVE" } }, select: { workflowId: true } });

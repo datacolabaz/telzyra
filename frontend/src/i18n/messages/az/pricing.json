@@ -54,7 +54,8 @@
     "schedule": "Hər {count} dəqiqədən bir icra",
     "history": "{count} günlük icra tarixçəsi",
     "members": "{count} komanda üzvü",
-    "member": "1 komanda üzvü"
+    "member": "1 komanda üzvü",
+    "aiSteps": "Ayda {count} süni intellekt addımı"
   },
   "features": {
     "webhooks": "Vebhuklar və HTTP sorğuları",
@@ -63,5 +64,5 @@
     "teamRoles": "Komanda rolları və icazələr",
     "prioritySupport": "Prioritet dəstək"
   },
-  "footnote": "Telzyra erkən giriş mərhələsindədir: iş axını redaktoru və ödənişli planlar hələ əlçatan deyil. Qiymətlərə vergilər daxil deyil, plan limitləri isə istifadəyə verilənədək dəyişə bilər."
+  "footnote": "Telzyra erkən giriş mərhələsindədir, ödənişli planlar hələ satışda deyil; hər hesab pulsuz planla başlayır. Şərtlər və süni intellekt addımları ödənişli planlarla birlikdə açılacaq. Qiymətlərə vergilər daxil deyil, plan limitləri isə satış başlayanadək dəyişə bilər."
 }

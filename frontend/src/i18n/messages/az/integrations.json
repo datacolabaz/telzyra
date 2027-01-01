@@ -18,10 +18,10 @@
     "beta": "Beta",
     "planned": "Planlaşdırılır"
   },
-  "notice": "Hələ heç bir konnektor istifadəyə verilməyib: vebhuklar, HTTP sorğuları və aşağıdakı tətbiq konnektorları hazırlanır. Yenilikləri izləmək üçün hesab yaradın.",
+  "notice": "Vebhuklar, HTTP sorğuları, cədvəllər və məlumat anbarı artıq işləyir. Aşağıdakı tətbiq konnektorları hələ sınaqdan keçirilir və bir-bir açılacaq.",
   "universal": {
     "title": "İstənilən API ilə işləyir",
-    "description": "Vebhuk tətikləyicisi və HTTP sorğusu əməliyyatı hələ xüsusi konnektoru olmayan xidmətlər üçün planlaşdırılır."
+    "description": "Hələ xüsusi konnektoru olmayan xidmətlər üçün Vebhuk tətikləyicisindən və HTTP sorğusu əməliyyatından istifadə edin."
   },
   "request": {
     "title": "Lazım olan tətbiq yoxdur?",

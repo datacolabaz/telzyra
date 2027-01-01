@@ -18,10 +18,10 @@
     "beta": "Beta",
     "planned": "Planned"
   },
-  "notice": "No connector is live yet: webhooks, HTTP requests and the app connectors below are still in development. Create an account to follow the progress.",
+  "notice": "Webhooks, HTTP requests, schedules and the data store work today. The app connectors below are still being tested and open one by one.",
   "universal": {
     "title": "Works with any API",
-    "description": "The Webhook trigger and the HTTP Request action are planned for services that don't have a dedicated connector yet."
+    "description": "Use the Webhook trigger and the HTTP Request action for services that don't have a dedicated connector yet."
   },
   "request": {
     "title": "Missing an app?",

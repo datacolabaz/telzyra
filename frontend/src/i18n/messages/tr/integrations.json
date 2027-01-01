@@ -18,10 +18,10 @@
     "beta": "Beta",
     "planned": "Planlanıyor"
   },
-  "notice": "Henüz hiçbir bağlayıcı yayında değil: webhook'lar, HTTP istekleri ve aşağıdaki uygulama bağlayıcıları geliştirme aşamasında. Gelişmeleri takip etmek için hesap oluşturun.",
+  "notice": "Webhook’lar, HTTP istekleri, zamanlamalar ve veri deposu bugün çalışıyor. Aşağıdaki uygulama bağlayıcıları hâlâ test ediliyor ve tek tek açılıyor.",
   "universal": {
     "title": "Her API ile çalışır",
-    "description": "Webhook tetikleyicisi ve HTTP isteği işlemi, henüz özel bağlayıcısı olmayan servisler için planlanıyor."
+    "description": "Henüz özel bağlayıcısı olmayan servisler için Webhook tetikleyicisini ve HTTP isteği işlemini kullanın."
   },
   "request": {
     "title": "Aradığınız uygulama yok mu?",

@@ -2,17 +2,16 @@ import { BILLING, PLANS } from "@/config/plans";
 import { CURRENCIES, CURRENCY_ORDER } from "@/config/currency";
 import { LOCALES } from "@/i18n/config";
 import { localizedPath } from "@/i18n/routing";
-import { getFormatters, getLocale, getTranslations } from "@/i18n/server";
+import { getLocale, getTranslations } from "@/i18n/server";
+import { planItems } from "./planItems";
 import { PricingTable, type PricingCardData } from "./PricingTable";
 
 /** Server wrapper: resolves plans + localized copy, hands plain data to the client table. */
 export async function Pricing() {
   const locale = await getLocale();
   const t = await getTranslations("pricing");
-  const fmt = await getFormatters();
 
-  const cards: PricingCardData[] = PLANS.map((p) => {
-    const l = p.limits;
+  const cards: PricingCardData[] = await Promise.all(PLANS.map(async (p) => {
     return {
       id: p.id,
       name: t(`plans.${p.id}.name`),
@@ -22,18 +21,9 @@ export async function Pricing() {
       highlighted: p.highlighted,
       href: `${localizedPath(locale, "/register")}?plan=${p.id}`,
       monthlyPrice: p.monthlyPrice,
-      items: [
-        t("limits.operations", { count: fmt.number(l.operationsPerMonth) }),
-        l.activeWorkflows === null
-          ? t("limits.workflowsUnlimited")
-          : t("limits.workflows", { count: fmt.number(l.activeWorkflows) }),
-        t("limits.schedule", { count: l.minScheduleMinutes }),
-        t("limits.history", { count: l.historyDays }),
-        l.members === 1 ? t("limits.member") : t("limits.members", { count: l.members }),
-        ...p.features.map((f) => t(`features.${f}`)),
-      ],
+      items: await planItems(p),
     };
-  });
+  }));
 
   return (
     <>

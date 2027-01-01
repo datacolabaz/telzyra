@@ -19,5 +19,7 @@
   "google_exchange_failed": "Google ile giriş başarısız oldu. Lütfen tekrar deneyin.",
   "google_email_unverified": "Google e-posta adresiniz doğrulanmamış, bu nedenle giriş için kullanılamaz.",
   "google_unavailable": "Google ile giriş şu anda kullanılamıyor.",
-  "google_no_workspace": "Hesabınızın çalışma alanı yok. Lütfen destekle iletişime geçin."
+  "google_no_workspace": "Hesabınızın çalışma alanı yok. Lütfen destekle iletişime geçin.",
+  "auth.link_invalid": "Bu bağlantının süresi dolmuş veya zaten kullanılmış.",
+  "email.unavailable": "Şu anda e-posta gönderemiyoruz. hello@telzyra.com adresine yazın, yardımcı olalım."
 }

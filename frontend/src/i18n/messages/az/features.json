@@ -7,7 +7,7 @@
   "items": {
     "builder": {
       "title": "Vizual iş axını qurucusu",
-      "description": "Avtomatlaşdırmaları node-ları birləşdirərək aydın lövhə üzərində tərtib edin. Bütün prosesi bir baxışda görün və kodla işləmədən dəyişin."
+      "description": "Avtomatlaşdırmaları sadə redaktorda addım-addım qurun. Bütün prosesi bir baxışda görün və kodla işləmədən dəyişin."
     },
     "integrations": {
       "title": "Tətbiq inteqrasiyaları",

@@ -43,12 +43,12 @@ export default async function LoginPage() {
         />
       </div>
       <p className="mt-4 text-center text-sm">
-        <a
-          href={`mailto:${SITE.contactEmail}?subject=${encodeURIComponent(t("login.forgotSubject"))}`}
+        <Link
+          href={localizedPath(locale, "/forgot-password")}
           className="text-ink-500 underline-offset-4 hover:text-ink-950 hover:underline"
         >
           {t("login.forgot")}
-        </a>
+        </Link>
       </p>
       <p className="mt-6 text-center text-sm text-ink-500">
         {t("login.noAccount")}{" "}

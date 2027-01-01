@@ -1,10 +1,12 @@
 "use client";
 
+import { formatDate } from "@/i18n/format";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, CheckCircle2, ChevronDown, Copy, Loader2, Pause, Play, Plus, RefreshCw, Save, Trash2, Webhook, Clock, XCircle, FlaskConical } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, CheckCircle2, ChevronDown, Copy, Loader2, Pause, Play, Plus, RefreshCw, Save, Trash2, Webhook, Clock, XCircle, FlaskConical } from "lucide-react";
 import { Badge, buttonClass, Card } from "@/components/ui/primitives";
 import { createTranslator } from "@/i18n/translator";
 import type { Messages } from "@/i18n/messages";
+import { WORKFLOW_TEMPLATES, type WorkflowTemplate } from "@/config/workflow-templates";
 import { ApiError, createApi, type ConnectionInfo, type ConnectorInfo, type JsonSchema } from "@/lib/api/client";
 
 type T = ReturnType<typeof createTranslator<Messages["app"]>>;
@@ -15,6 +17,7 @@ interface Step {
   action: string;
   connectionId?: string | null;
   input: Record<string, unknown>;
+  runIf?: { step: string; is: boolean } | null;
 }
 interface Definition {
   trigger: { connector: string; trigger: string; connectionId?: string | null; config: Record<string, unknown> };
@@ -44,12 +47,16 @@ interface StepRecord {
 interface Execution {
   id: string;
   status: "QUEUED" | "RUNNING" | "SUCCEEDED" | "FAILED";
-  source: "manual" | "test" | "webhook" | "poll";
+  source: "manual" | "test" | "webhook" | "poll" | "schedule" | "retry";
   triggerData: unknown;
   steps: StepRecord[];
   error: string | null;
   createdAt: string;
 }
+
+/** Built-in blocks have localized names; app names and their actions come from the API. */
+const CORE = new Set(["webhook", "schedule", "logic", "ai", "data_store", "email"]);
+const coreName = (t: T, connector: string, key: string | null, fallback: string) => (CORE.has(connector) ? t(`workflows.core.${key ? `${connector}.${key}` : connector}` as never) : fallback);
 
 const MANUAL = { connector: "manual", trigger: "manual" };
 const STATUS_TONE = { DRAFT: "neutral", ACTIVE: "go", PAUSED: "warn" } as const;
@@ -61,11 +68,12 @@ interface Props {
   messages: Messages["app"];
   dateLocale: string;
   integrationsHref: string;
+  billingHref: string;
   /** Workflow to open from the URL (?id=…), so a reload keeps the builder open. */
   initialOpenId?: string;
 }
 
-export function WorkflowsView({ apiUrl, csrfToken, messages, dateLocale, integrationsHref, initialOpenId }: Props) {
+export function WorkflowsView({ apiUrl, csrfToken, messages, dateLocale, integrationsHref, billingHref, initialOpenId }: Props) {
   const t = useMemo(() => createTranslator(messages, "app"), [messages]);
   const api = useMemo(() => createApi(apiUrl, csrfToken), [apiUrl, csrfToken]);
   const [connectors, setConnectors] = useState<ConnectorInfo[]>([]);
@@ -80,7 +88,9 @@ export function WorkflowsView({ apiUrl, csrfToken, messages, dateLocale, integra
     else u.searchParams.delete("id");
     window.history.replaceState(null, "", u);
   };
-  const open = (id: string | "new") => {
+  const [template, setTemplate] = useState<WorkflowTemplate | null>(null);
+  const open = (id: string | "new", from: WorkflowTemplate | null = null) => {
+    setTemplate(from);
     setOpenId(id);
     setOpenKey((k) => k + 1);
     syncUrl(id === "new" ? null : id);
@@ -94,6 +104,8 @@ export function WorkflowsView({ apiUrl, csrfToken, messages, dateLocale, integra
           const issues = (err.body.issues as Array<{ path: string; message: string }> | undefined)?.map((i) => `${i.path}: ${i.message}`).join("; ") ?? "";
           return t("workflows.errors.workflow.invalid", { issues });
         }
+        if (err.code === "plan.feature_required") return t("errors.plan.feature_required" as never, { feature: t(`features.${String(err.body.feature)}` as never) });
+        if (err.code in messages.errors) return t(`errors.${err.code}` as never, err.body as Record<string, string>);
         const wk = `workflows.errors.${err.code}`;
         const w = t(wk as never);
         if (w !== `app.${wk}`) return w;
@@ -103,7 +115,7 @@ export function WorkflowsView({ apiUrl, csrfToken, messages, dateLocale, integra
       }
       return t("integrations.errors.generic");
     },
-    [t],
+    [t, messages],
   );
 
   const load = useCallback(async () => {
@@ -129,6 +141,8 @@ export function WorkflowsView({ apiUrl, csrfToken, messages, dateLocale, integra
       <Builder
         key={openKey}
         id={openId === "new" ? null : openId}
+        template={template}
+        billingHref={billingHref}
         api={api}
         t={t}
         connectors={connectors}
@@ -149,7 +163,7 @@ export function WorkflowsView({ apiUrl, csrfToken, messages, dateLocale, integra
     );
   }
 
-  const nameOf = (id: string) => (id === "manual" ? t("workflows.builder.manual") : (connectors.find((c) => c.id === id)?.name ?? id));
+  const nameOf = (id: string) => (id === "manual" ? t("workflows.builder.manual") : coreName(t, id, null, connectors.find((c) => c.id === id)?.name ?? id));
   return (
     <div>
       <div className="mb-6 flex justify-end">
@@ -192,6 +206,22 @@ export function WorkflowsView({ apiUrl, csrfToken, messages, dateLocale, integra
           ))}
         </div>
       )}
+      {list && (
+        <section className="mt-10" aria-labelledby="templates-title">
+          <h2 id="templates-title" className="text-base font-semibold text-ink-950">{t("templates.title")}</h2>
+          <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {WORKFLOW_TEMPLATES.map((x) => (
+              <li key={x.id}>
+                <button type="button" data-testid={`template-${x.id}`} onClick={() => open("new", x)} className="flex h-full w-full flex-col items-start rounded-2xl border border-ink-100 bg-white p-5 text-left transition-colors hover:border-ink-300">
+                  <span className="block text-sm font-semibold text-ink-950">{t(`templates.items.${x.id}.name`)}</span>
+                  <span className="mt-1.5 block text-sm leading-relaxed text-ink-500">{t(`templates.items.${x.id}.description`)}</span>
+                  {x.plan && <span className="mt-3 block"><Badge tone="brand">{t("templates.needs", { plan: x.plan })}</Badge></span>}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }
@@ -202,6 +232,8 @@ const emptyDefinition = (): Definition => ({ trigger: { ...MANUAL, connectionId:
 
 function Builder({
   id: initialId,
+  template,
+  billingHref,
   api,
   t,
   connectors,
@@ -213,6 +245,8 @@ function Builder({
   onCreated,
 }: {
   id: string | null;
+  template: WorkflowTemplate | null;
+  billingHref: string;
   api: ReturnType<typeof createApi>;
   t: T;
   connectors: ConnectorInfo[];
@@ -224,12 +258,22 @@ function Builder({
   onCreated: (id: string) => void;
 }) {
   const [id, setId] = useState(initialId);
-  const [name, setName] = useState("");
+  const [name, setName] = useState(template ? t(`templates.items.${template.id}.name`) : "");
   const [status, setStatus] = useState<Workflow["status"]>("DRAFT");
-  const [def, setDef] = useState<Definition>(emptyDefinition);
+  const [def, setDef] = useState<Definition>(() => {
+    if (!template) return emptyDefinition();
+    const connection = (provider: string) => {
+      const own = connections.filter((c) => c.provider === provider);
+      return own.length === 1 ? own[0]!.id : null;
+    };
+    const d = structuredClone(template.definition);
+    return { trigger: { ...d.trigger, connectionId: connection(d.trigger.connector) }, steps: d.steps.map((s) => ({ ...s, connectionId: connection(s.connector) })) };
+  });
+  /** What the server has; anything else is an unsaved change. */
+  const [saved, setSaved] = useState("");
   const [runs, setRuns] = useState<Execution[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
-  const [message, setMessage] = useState<{ tone: "go" | "warn"; text: string } | null>(null);
+  const [message, setMessage] = useState<{ tone: "go" | "warn"; text: string; plan?: boolean } | null>(null);
   const [stepTests, setStepTests] = useState<Record<number, { ok: boolean; output?: unknown; error?: { code: string; message: string } }>>({});
   const [loading, setLoading] = useState(!!id);
 
@@ -246,6 +290,7 @@ function Builder({
         setName(w.name);
         setStatus(w.status);
         setDef(w.definition);
+        setSaved(JSON.stringify([w.name, w.definition]));
         setRuns(await api.get<Execution[]>(`/workflows/${initialId}/executions`));
       } catch (err) {
         setMessage({ tone: "warn", text: errorText(err) });
@@ -261,14 +306,14 @@ function Builder({
     try {
       await fn();
     } catch (err) {
-      setMessage({ tone: "warn", text: errorText(err) });
+      setMessage({ tone: "warn", text: errorText(err), plan: err instanceof ApiError && err.code.startsWith("plan.") });
     } finally {
       setBusy(null);
     }
   };
 
-  const save = () =>
-    withBusy("save", async () => {
+  const persist = async () => {
+    if (id && JSON.stringify([name, def]) === saved) return;
       const body = { name: name.trim() || t("workflows.untitled"), definition: def };
       if (id) {
         const w = await api.send<Workflow>("PATCH", `/workflows/${id}`, body);
@@ -279,6 +324,11 @@ function Builder({
         setStatus(w.status);
         onCreated(w.id);
       }
+      setSaved(JSON.stringify([name, def]));
+  };
+  const save = () =>
+    withBusy("save", async () => {
+      await persist();
       setMessage({ tone: "go", text: t("workflows.builder.saved") });
     });
 
@@ -294,7 +344,22 @@ function Builder({
     return list.length === 1 ? list[0]!.id : null;
   };
   const setTrigger = (patch: Partial<Definition["trigger"]>) => setDef((d) => ({ ...d, trigger: { ...d.trigger, ...patch } }));
-  const setStep = (i: number, patch: Partial<Step>) => setDef((d) => ({ ...d, steps: d.steps.map((s, j) => (j === i ? { ...s, ...patch } : s)) }));
+  const setStep = (i: number, patch: Partial<Step>, kindChanged = false) =>
+    setDef((d) => {
+      const steps = d.steps.map((s, j) => (j === i ? { ...s, ...patch } : s));
+      return { ...d, steps: kindChanged ? withValidBranches(steps) : steps };
+    });
+
+  /** Only Condition steps above can decide whether a step runs; anything else is dropped. */
+  const withValidBranches = (steps: Step[]) => steps.map((s, i) => (s.runIf && !steps.slice(0, i).some((c) => c.id === s.runIf!.step && c.connector === "logic" && c.action === "condition") ? { ...s, runIf: null } : s));
+  const conditionsBefore = (i: number) => def.steps.slice(0, i).filter((s) => s.connector === "logic" && s.action === "condition");
+  const editSteps = (fn: (steps: Step[]) => Step[]) => {
+    setStepTests({});
+    setDef((d) => ({ ...d, steps: withValidBranches(fn(d.steps)) }));
+  };
+  const move = (from: number, to: number) => editSteps((steps) => { const next = [...steps]; next.splice(to, 0, ...next.splice(from, 1)); return next; });
+  const removeStep = (i: number) => editSteps((steps) => steps.filter((_, j) => j !== i));
+  const renameStep = (i: number, id: string) => setDef((d) => ({ ...d, steps: d.steps.map((s, j) => (j === i ? { ...s, id } : s.runIf?.step === d.steps[i]!.id ? { ...s, runIf: { ...s.runIf, step: id } } : s)) }));
 
   return (
     <div>
@@ -306,7 +371,7 @@ function Builder({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <label className="block min-w-64 flex-1">
           <span className="text-sm font-medium text-ink-900">{t("workflows.name")}</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("workflows.untitled")} maxLength={200} className="mt-1.5 h-10 w-full max-w-md rounded-lg border border-ink-200 bg-white px-3 text-sm outline-none focus:border-ink-400" />
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("workflows.untitled")} maxLength={200} className="mt-1.5 block h-10 w-full max-w-md rounded-lg border border-ink-200 bg-white px-3 text-sm outline-none focus:border-ink-400" />
         </label>
         <div className="flex flex-wrap items-center gap-2">
           {id && <Badge tone={STATUS_TONE[status]}>{t(`workflows.status.${status}`)}</Badge>}
@@ -317,6 +382,7 @@ function Builder({
           {id && (
             <>
               <button type="button" disabled={!!busy} className={buttonClass("secondary")} onClick={() => withBusy("run", async () => {
+                await persist(); // test what is on the screen
                 await api.send("POST", `/workflows/${id}/run`, { wait: true });
                 await loadRuns();
               })}>
@@ -329,7 +395,10 @@ function Builder({
                   {t("workflows.builder.pause")}
                 </button>
               ) : (
-                <button type="button" disabled={!!busy} className={buttonClass("primary")} onClick={() => withBusy("activate", async () => setStatus((await api.send<Workflow>("POST", `/workflows/${id}/activate`)).status))}>
+                <button type="button" disabled={!!busy} className={buttonClass("primary")} onClick={() => withBusy("activate", async () => {
+                  await persist();
+                  setStatus((await api.send<Workflow>("POST", `/workflows/${id}/activate`)).status);
+                })}>
                   {busy === "activate" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Play className="size-4" aria-hidden />}
                   {t("workflows.builder.activate")}
                 </button>
@@ -346,9 +415,11 @@ function Builder({
       </div>
 
       {message && (
-        <p role="status" className={`mt-4 flex items-start gap-2 text-sm ${message.tone === "go" ? "text-go-700" : "text-warn-700"}`}>
+        <p role={message.tone === "go" ? "status" : "alert"} className={`mt-4 flex items-start gap-2 text-sm ${message.tone === "go" ? "text-go-700" : "text-warn-700"}`}>
           {message.tone === "go" ? <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden /> : <XCircle className="mt-0.5 size-4 shrink-0" aria-hidden />}
-          {message.text}
+          <span>
+            {message.text} {message.plan && <a href={billingHref} className="font-medium underline underline-offset-2">{t("workflows.builder.viewPlans")}</a>}
+          </span>
         </p>
       )}
 
@@ -358,23 +429,23 @@ function Builder({
           <Card testId="trigger-card">
             <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">{t("workflows.builder.when")}</p>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <Select label={t("workflows.builder.app")} value={def.trigger.connector} onChange={(v) => setTrigger(v === "manual" ? { ...MANUAL, connectionId: null, config: {} } : { connector: v, trigger: connectors.find((c) => c.id === v)!.triggers[0]!.key, connectionId: onlyConnection(v), config: {} })} options={[{ value: "manual", label: t("workflows.builder.manual") }, ...appsWithTriggers.map((c) => ({ value: c.id, label: c.name }))]} />
+              <Select label={t("workflows.builder.app")} value={def.trigger.connector} onChange={(v) => setTrigger(v === "manual" ? { ...MANUAL, connectionId: null, config: {} } : { connector: v, trigger: connectors.find((c) => c.id === v)!.triggers[0]!.key, connectionId: onlyConnection(v), config: {} })} options={[{ value: "manual", label: t("workflows.builder.manual") }, ...appsWithTriggers.map((c) => ({ value: c.id, label: coreName(t, c.id, null, c.name) }))]} />
               {triggerConnector && (
-                <Select label={t("workflows.builder.event")} value={def.trigger.trigger} onChange={(v) => setTrigger({ trigger: v, config: {} })} options={triggerConnector.triggers.map((tr) => ({ value: tr.key, label: tr.name }))} />
+                <Select label={t("workflows.builder.event")} value={def.trigger.trigger} onChange={(v) => setTrigger({ trigger: v, config: {} })} options={triggerConnector.triggers.map((tr) => ({ value: tr.key, label: coreName(t, triggerConnector.id, tr.key, tr.name) }))} />
               )}
             </div>
             {trigger && (
               <>
-                <p className="mt-3 flex items-center gap-1.5 text-xs text-ink-500">
+                {trigger.mode !== "schedule" && <p className="mt-3 flex items-center gap-1.5 text-xs text-ink-500">
                   {trigger.mode === "webhook" ? <Webhook className="size-3.5" aria-hidden /> : <Clock className="size-3.5" aria-hidden />}
-                  {trigger.description} {def.trigger.connector === "webhook" ? "" : trigger.mode === "webhook" ? t("workflows.builder.webhookNote") : t("workflows.builder.pollingNote", { minutes: trigger.pollIntervalMinutes ?? 5 })}
-                </p>
+                  {def.trigger.connector === "webhook" ? t("workflows.builder.ownWebhookNote") : trigger.description} {def.trigger.connector === "webhook" ? "" : trigger.mode === "webhook" ? t("workflows.builder.webhookNote") : t("workflows.builder.pollingNote", { minutes: trigger.pollIntervalMinutes ?? 5 })}
+                </p>}
                 {def.trigger.connector === "webhook" ? (
                   <HookUrl t={t} api={api} workflowId={id ?? undefined} status={status} />
-                ) : (
+                ) : triggerConnector?.auth.type === "none" ? null : (
                   <ConnectionSelect t={t} provider={def.trigger.connector} connections={connections} value={def.trigger.connectionId ?? ""} onChange={(v) => setTrigger({ connectionId: v || null })} integrationsHref={integrationsHref} />
                 )}
-                <SchemaFields t={t} schema={trigger.configSchema} value={def.trigger.config} onChange={(config) => setTrigger({ config })} />
+                <SchemaFields t={t} connector={def.trigger.connector} schema={trigger.configSchema} value={def.trigger.config} onChange={(config) => setTrigger({ config })} />
               </>
             )}
           </Card>
@@ -390,18 +461,36 @@ function Builder({
                   <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">
                     {i + 1}. {t("workflows.builder.steps")}
                   </p>
-                  <button type="button" className="text-xs font-medium text-ink-500 hover:text-warn-700" onClick={() => setDef((d) => ({ ...d, steps: d.steps.filter((_, j) => j !== i) }))}>
-                    {t("workflows.builder.removeStep")}
-                  </button>
+                  <span className="flex items-center gap-1">
+                    {([[-1, "moveUp", ArrowUp], [1, "moveDown", ArrowDown]] as const).map(([by, label, Icon]) => (
+                      <button key={label} type="button" aria-label={t(`workflows.builder.${label}`)} disabled={!def.steps[i + by]} className="inline-flex size-8 items-center justify-center rounded-md text-ink-500 hover:bg-ink-50 hover:text-ink-950 disabled:opacity-30" onClick={() => move(i, i + by)}>
+                        <Icon className="size-4" aria-hidden />
+                      </button>
+                    ))}
+                    <button type="button" className="h-8 px-2 text-xs font-medium text-ink-500 hover:text-warn-700" onClick={() => removeStep(i)}>
+                      {t("workflows.builder.removeStep")}
+                    </button>
+                  </span>
                 </div>
                 <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                  <TextField label={t("workflows.builder.stepId")} value={step.id} onChange={(v) => setStep(i, { id: v.toLowerCase().replace(/[^a-z0-9_]/g, "_").slice(0, 40) })} mono />
-                  <Select label={t("workflows.builder.app")} value={step.connector} onChange={(v) => setStep(i, { connector: v, action: connectors.find((c) => c.id === v)!.actions[0]!.key, connectionId: onlyConnection(v), input: {} })} options={connectors.filter((c) => c.actions.length).map((c) => ({ value: c.id, label: c.name }))} />
-                  {connector && <Select label={t("workflows.builder.action")} value={step.action} onChange={(v) => setStep(i, { action: v, input: {} })} options={connector.actions.map((a) => ({ value: a.key, label: a.name }))} />}
+                  <TextField label={t("workflows.builder.stepId")} value={step.id} onChange={(v) => renameStep(i, v.toLowerCase().replace(/[^a-z0-9_]/g, "_").slice(0, 40))} mono />
+                  <Select label={t("workflows.builder.app")} value={step.connector} onChange={(v) => setStep(i, { connector: v, action: connectors.find((c) => c.id === v)!.actions[0]!.key, connectionId: onlyConnection(v), input: {} }, true)} options={connectors.filter((c) => c.actions.length).map((c) => ({ value: c.id, label: coreName(t, c.id, null, c.name) }))} />
+                  {connector && <Select label={t("workflows.builder.action")} value={step.action} onChange={(v) => setStep(i, { action: v, input: {} }, true)} options={connector.actions.map((a) => ({ value: a.key, label: coreName(t, connector.id, a.key, a.name) }))} />}
                 </div>
-                {action && <p className="mt-2 text-xs text-ink-500">{action.description}</p>}
+                {action && !CORE.has(step.connector) && <p className="mt-2 text-xs text-ink-500">{action.description}</p>}
+                {connector && !connector.configured && <p className="mt-2 text-xs text-warn-700">{t("integrations.card.notConfigured")}</p>}
+                {conditionsBefore(i).length > 0 && (
+                  <div className="mt-3 max-w-sm">
+                    <Select
+                      label={t("workflows.builder.runIf")}
+                      value={step.runIf ? `${step.runIf.step}:${step.runIf.is}` : ""}
+                      onChange={(v) => setStep(i, { runIf: v ? { step: v.split(":")[0]!, is: v.endsWith(":true") } : null })}
+                      options={[{ value: "", label: t("workflows.builder.runAlways") }, ...conditionsBefore(i).flatMap((s) => [{ value: `${s.id}:true`, label: t("workflows.builder.runIfTrue", { step: s.id }) }, { value: `${s.id}:false`, label: t("workflows.builder.runIfFalse", { step: s.id }) }])]}
+                    />
+                  </div>
+                )}
                 {connector && connector.auth.type !== "none" && <ConnectionSelect t={t} provider={step.connector} connections={connections} value={step.connectionId ?? ""} onChange={(v) => setStep(i, { connectionId: v || null })} integrationsHref={integrationsHref} />}
-                {action && <SchemaFields t={t} schema={action.inputSchema} value={step.input} onChange={(input) => setStep(i, { input })} />}
+                {action && <SchemaFields key={`${step.connector}.${step.action}`} t={t} connector={step.connector} schema={action.inputSchema} value={step.input} onChange={(input) => setStep(i, { input })} />}
                 <div className="mt-4 flex items-center gap-3">
                   <button type="button" disabled={busy === `step-${i}`} className={buttonClass("secondary")} onClick={() => withBusy(`step-${i}`, async () => {
                     // Earlier steps' test outputs and the trigger's sample data fill {{…}} templates, as in a real run.
@@ -425,7 +514,9 @@ function Builder({
             onClick={() => {
               const first = connectors.find((c) => c.actions.length > 0);
               if (!first) return;
-              setDef((d) => ({ ...d, steps: [...d.steps, { id: `step_${d.steps.length + 1}`, connector: first.id, action: first.actions[0]!.key, connectionId: onlyConnection(first.id), input: {} }] }));
+              let n = def.steps.length + 1;
+              while (def.steps.some((s) => s.id === `step_${n}`)) n++;
+              setDef((d) => ({ ...d, steps: [...d.steps, { id: `step_${n}`, connector: first.id, action: first.actions[0]!.key, connectionId: onlyConnection(first.id), input: {} }] }));
             }}
           >
             <Plus className="size-4" aria-hidden />
@@ -451,7 +542,7 @@ function Builder({
                           <span className="text-xs text-ink-500">{t(`workflows.runs.source.${r.source}`)}</span>
                         </span>
                         <span className="flex items-center gap-1 text-xs text-ink-400">
-                          {new Intl.DateTimeFormat(dateLocale, { dateStyle: "short", timeStyle: "medium" }).format(new Date(r.createdAt))}
+                          {formatDate(r.createdAt, dateLocale, "dateTimeSeconds")}
                           <ChevronDown className="size-3.5 transition-transform group-open:rotate-180" aria-hidden />
                         </span>
                       </summary>
@@ -540,9 +631,14 @@ const typeOf = (s: JsonSchema): string => {
  * Scalars are text inputs (templates like {{trigger.x}} are allowed everywhere); objects and
  * arrays are JSON text areas.
  */
-function SchemaFields({ t, schema, value, onChange }: { t: T; schema: JsonSchema; value: Record<string, unknown>; onChange: (v: Record<string, unknown>) => void }) {
+function SchemaFields({ t, connector, schema, value, onChange }: { t: T; connector: string; schema: JsonSchema; value: Record<string, unknown>; onChange: (v: Record<string, unknown>) => void }) {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
-  const props = Object.entries(schema.properties ?? {});
+  const core = CORE.has(connector);
+  // Schedule: show only the fields that matter for the chosen frequency.
+  const frequency = String(value.frequency ?? "daily");
+  const hidden = connector !== "schedule" ? [] : frequency === "interval" ? ["time", "weekday", "day_of_month", "timezone"] : ["every_minutes", ...(frequency === "weekly" ? [] : ["weekday"]), ...(frequency === "monthly" ? [] : ["day_of_month"])];
+  const props = Object.entries(schema.properties ?? {}).filter(([k]) => !hidden.includes(k));
+  const optionName = (v: unknown) => (core ? t(`workflows.options.${String(v)}` as never) : String(v));
   if (!props.length) return null;
   const set = (k: string, v: unknown) => {
     const next = { ...value };
@@ -554,13 +650,17 @@ function SchemaFields({ t, schema, value, onChange }: { t: T; schema: JsonSchema
     <div className="mt-4 grid gap-3 sm:grid-cols-2">
       {props.map(([key, s]) => {
         const kind = typeOf(s);
-        const label = `${key}${schema.required?.includes(key) && s.default === undefined ? ` (${t("workflows.builder.required")})` : ""}`;
+        const label = `${core ? t(`workflows.fields.${key}` as never) : key}${schema.required?.includes(key) && s.default === undefined ? ` (${t("workflows.builder.required")})` : ""}`;
         const current = value[key];
         if (kind === "enum") {
-          return <Select key={key} label={label} value={String(current ?? s.default ?? "")} onChange={(v) => set(key, v)} options={[{ value: "", label: "—" }, ...(s.enum ?? []).map((e) => ({ value: String(e), label: String(e) }))]} />;
+          return <Select key={key} label={label} value={String(current ?? s.default ?? "")} onChange={(v) => set(key, v)} options={[...(s.default === undefined ? [{ value: "", label: "—" }] : []), ...(s.enum ?? []).map((e) => ({ value: String(e), label: optionName(e) }))]} />;
         }
         if (kind === "boolean") {
           return <Select key={key} label={label} value={current === undefined ? "" : String(current)} onChange={(v) => set(key, v === "" ? undefined : v === "true")} options={[{ value: "", label: "—" }, { value: "true", label: "true" }, { value: "false", label: "false" }]} />;
+        }
+        if (core && (key === "fields" || key === "categories")) {
+          const list = Array.isArray(current) ? current.join(", ") : String(current ?? "");
+          return <TextField key={key} label={label} value={list} hint={s.description} onChange={(v) => set(key, v)} />;
         }
         if (kind === "object" || kind === "array" || kind === "json") {
           const text = drafts[key] ?? (current === undefined ? "" : JSON.stringify(current, null, 2));
@@ -589,9 +689,9 @@ function SchemaFields({ t, schema, value, onChange }: { t: T; schema: JsonSchema
           <TextField
             key={key}
             label={label}
-            value={current === undefined ? "" : String(current)}
+            value={current === undefined ? (core && s.default !== undefined ? String(s.default) : "") : String(current)}
             hint={s.description}
-            multiline={key === "text" || key === "html"}
+            multiline={key === "text" || key === "html" || key === "instructions" || (connector === "data_store" && key === "value")}
             onChange={(v) => set(key, (kind === "number" || kind === "integer") && /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : v)}
           />
         );

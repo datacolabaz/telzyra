@@ -6,6 +6,9 @@ import { getLocale, getTranslations } from "@/i18n/server";
 import { localizedPath } from "@/i18n/routing";
 import { Badge, ButtonLink, Card, Container, IconTile } from "@/components/ui/primitives";
 import { SessionUnavailable } from "@/components/app/SessionUnavailable";
+import { DashboardBanners } from "@/components/app/DashboardBanners";
+import { LOCALES } from "@/i18n/config";
+import { loadNamespace } from "@/i18n/messages";
 import { LogoutButton } from "@/components/app/LogoutButton";
 import { getCurrentSession } from "@/lib/auth/session";
 import { SITE } from "@/config/site";
@@ -49,6 +52,8 @@ async function DashboardContent() {
           errorLabel={t("dashboard.logoutFailed")}
         />
       </div>
+
+      <DashboardBanners apiUrl={SITE.publicApiUrl} csrfToken={session.csrfToken} messages={await loadNamespace(locale, "app")} dateLocale={LOCALES[locale].intl} email={session.user.email} emailVerified={session.user.emailVerified} />
 
       <div className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>

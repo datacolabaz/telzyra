@@ -19,5 +19,7 @@
   "google_exchange_failed": "Google sign-in failed. Please try again.",
   "google_email_unverified": "Your Google email address is not verified, so it cannot be used to sign in.",
   "google_unavailable": "Google sign-in is not available right now.",
-  "google_no_workspace": "Your account has no workspace. Please contact support."
+  "google_no_workspace": "Your account has no workspace. Please contact support.",
+  "auth.link_invalid": "This link has expired or was already used.",
+  "email.unavailable": "We cannot send email right now. Write to hello@telzyra.com and we will help."
 }

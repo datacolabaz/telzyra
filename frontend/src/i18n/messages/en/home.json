@@ -120,7 +120,7 @@
       },
       {
         "q": "Do I need programming skills?",
-        "a": "No. Workflows are built visually by connecting nodes and mapping fields. If you are technical, you can still use webhooks, HTTP requests and custom expressions for advanced cases."
+        "a": "No. You build workflows by adding steps and filling in their fields. If you are technical, you can also use webhooks and HTTP requests for advanced cases."
       },
       {
         "q": "Which applications can I connect?",
@@ -138,6 +138,6 @@
   },
   "finalCta": {
     "title": "Your next automation starts here.",
-    "description": "Create a free account and be ready when the workflow editor opens."
+    "description": "Create a free account and build your first workflow from a template."
   }
 }

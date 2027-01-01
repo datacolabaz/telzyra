@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDate } from "@/i18n/format";
 import { useEffect, useState, type FormEvent } from "react";
 import { buttonClass } from "@/components/ui/primitives";
 import { interpolate } from "@/i18n/translator";
@@ -19,7 +20,7 @@ export function DeletionStatus({ apiUrl, intl, labels }: { apiUrl: string; intl:
       if (res.status === 404) return setResult(labels.notFound);
       if (!res.ok) return setResult(labels.error);
       const r = (await res.json()) as { status: string; requested_at: string; completed_at: string | null };
-      const date = new Intl.DateTimeFormat(intl, { dateStyle: "long" }).format(new Date(r.completed_at ?? r.requested_at));
+      const date = formatDate(r.completed_at ?? r.requested_at, intl, "long");
       setResult(interpolate(labels[r.status] ?? labels.RECEIVED!, { date }));
     } catch {
       setResult(labels.error);

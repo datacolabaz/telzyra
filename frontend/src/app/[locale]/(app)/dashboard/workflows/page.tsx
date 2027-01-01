@@ -25,7 +25,7 @@ async function Content({ searchParams }: { searchParams: Promise<Record<string, 
     <Container className="py-12">
       <h1 className="text-2xl font-semibold tracking-[-0.02em] text-ink-950">{t("workflows.title")}</h1>
       <p className="mt-1.5 mb-8 text-sm text-ink-500">{t("workflows.subtitle")}</p>
-      <WorkflowsView apiUrl={SITE.publicApiUrl} csrfToken={session.csrfToken} messages={messages} dateLocale={LOCALES[locale].intl} integrationsHref={localizedPath(locale, "/dashboard/integrations")} initialOpenId={id} />
+      <WorkflowsView apiUrl={SITE.publicApiUrl} csrfToken={session.csrfToken} messages={messages} dateLocale={LOCALES[locale].intl} integrationsHref={localizedPath(locale, "/dashboard/integrations")} billingHref={localizedPath(locale, "/dashboard/billing")} initialOpenId={id} />
     </Container>
   );
 }

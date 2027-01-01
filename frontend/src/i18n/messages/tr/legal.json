@@ -3,7 +3,7 @@
   "contents": "İçindekiler",
   "privacy": {
     "title": "Gizlilik Politikası",
-    "intro": "Bu Gizlilik Politikası, Telzyra'nın hangi bilgileri topladığını, bunları neden topladığını ve hangi haklara sahip olduğunuzu açıklar. Telzyra şu anda erken erişim aşamasındadır: web sitesi yayında, hesap oluşturabilirsiniz. İş akışı düzenleyicisi, uygulama bağlantıları ve ödemeler henüz açılmadı; bunlar kullanıma açılmadan önce bu politikayı güncelleyeceğiz.",
+    "intro": "Bu Gizlilik Politikası, Telzyra’nın hangi bilgileri topladığını, bunun nedenini ve haklarınızı açıklar. Telzyra şu anda erken erişim aşamasındadır: hesap oluşturabilir, iş akışları kurabilir ve çalıştırabilirsiniz. Uygulama bağlantıları, yapay zekâ adımları ve ücretli planlar adım adım açılıyor; aşağıda bunlarla ilgili bölümler, bu özellikleri kullanabildiğiniz andan itibaren geçerlidir.",
     "sections": [
       {
         "h": "1. Biz kimiz",
@@ -33,15 +33,17 @@
       {
         "h": "4. Hesabınız olduğunda işlediğimiz bilgiler",
         "p": [
-          "Bir Telzyra hesabı oluşturduğunuzda aşağıdaki verileri işliyoruz. İş akışları, bağlantılar ve ödemelerle ilgili veriler yalnızca bu özellikler yayınlandıktan sonra işlenir:"
+          "Telzyra hesabı oluşturduğunuzda aşağıdaki verileri işleriz:"
         ],
         "list": [
           "Hesap bilgileri: adınız, e-posta adresiniz ve şifreniz (yalnızca karma (hash) olarak saklanır).",
           "Oturum bilgileri: zorunlu bir çerez (tz_session) oturumunuzu 30 güne kadar açık tutar. Güvenlik için her girişin IP adresini ve tarayıcı türünü kaydederiz.",
-          "Çalışma alanı bilgileri: oluşturduğunuz iş akışları, ayarlar ve davet ettiğiniz ekip üyeleri.",
+          "Çalışma alanı verileri: kurduğunuz iş akışları, bunların veri deposuna kaydettiği kayıtlar, ayarlar, üyelerin ve davet ettiğiniz kişilerin adı ve e-posta adresi.",
           "Bağlantı kimlik bilgileri: bağladığınız uygulamaların erişim anahtarları, şifrelenmiş olarak saklanır.",
           "Çalıştırma verileri: iş akışı çalıştırmalarınızın girdileri, çıktıları ve kayıtları, planınızda belirtilen süre boyunca saklanır.",
-          "Fatura bilgileri: plan ve ödeme durumu. Kart bilgileri ödeme sağlayıcımız tarafından işlenir ve Telzyra tarafından asla saklanmaz."
+          "Yapay zekâ adımları: iş akışında böyle bir adım varsa, ilettiğiniz metin sonucun üretilmesi için yapay zekâ sağlayıcımıza gönderilir. Telzyra bu metni model eğitmek için kullanmaz.",
+          "Fatura bilgileri: plan ve ödeme durumu. Kart bilgileri ödeme sağlayıcımız tarafından işlenir ve Telzyra tarafından asla saklanmaz.",
+          "Gönderdiğimiz e-postalar: hesap e-postaları (doğrulama, şifre sıfırlama, davetler) ve başarısız iş akışları veya sınırlarla ilgili uyarılar. Uyarıları Ayarlar’dan kapatabilirsiniz."
         ]
       },
       {
@@ -71,10 +73,13 @@
         ],
         "list": [
           "Railway: uygulama barındırma (sunucular ABD'de bulunur).",
+          "Resend: hesap ve bildirim e-postalarının gönderilmesi.",
+          "Anthropic: yapay zekâ adımlarının işlenmesi, yalnızca iş akışında böyle bir adım varsa.",
+          "Paddle: ücretli planların satışı, ödemeler, faturalar ve vergiler, yalnızca plan satın aldığınızda.",
           "Namecheap: alan adı ve e-posta yönlendirme.",
           "WhatsApp (Meta): yalnızca bizimle orada iletişime geçmeyi seçerseniz."
         ],
-        "after": "Ödeme ve e-posta gönderim hizmetleri gibi ek sağlayıcıları kullanmaya başlamadan önce burada listeleyeceğiz."
+        "after": "Yeni sağlayıcıları kullanmaya başlamadan önce burada belirteceğiz."
       },
       {
         "h": "8. Uluslararası aktarımlar",
@@ -85,7 +90,7 @@
       {
         "h": "9. Verileri ne kadar süre saklıyoruz",
         "p": [
-          "Tercih çerezlerinin süresi 12 ay sonra dolar. Teknik kayıtlar güvenlik amacıyla sınırlı bir süre saklanır. Mesajlar talebinizi karşılamak için gerektiği sürece saklanır. Hesap ve iş akışı verileri hesabınız aktif olduğu sürece saklanacak ve yasa daha uzun süre saklamamızı gerektirmedikçe hesabınızı kapattıktan sonra silinecektir."
+          "Tercih çerezleri 12 ay sonra sona erer. Teknik kayıtlar güvenlik amacıyla sınırlı süre saklanır. Mesajlar talebinizi yanıtlamak için gereken süre boyunca saklanır. Çalıştırma geçmişi, planınızda belirtilen sürenin sonunda otomatik silinir (fiyatlandırma sayfasına bakın). Hesap ve iş akışı verileri hesabınız etkin olduğu sürece saklanır. Hesabınızı Ayarlar’dan kendiniz silebilirsiniz; yasa belirli verilerin daha uzun saklanmasını gerektirmedikçe hesap ve tek üyesi olduğunuz çalışma alanı hemen silinir. Yedek kopyalar kendi süreleri dolunca silinir."
         ]
       },
       {
@@ -103,7 +108,7 @@
       {
         "h": "12. Bu politikadaki değişiklikler",
         "p": [
-          "Telzyra geliştikçe, özellikle uygulama bağlantıları ve ödemeler kullanıma açılmadan önce bu politikayı güncelleyeceğiz. En üstteki tarih her zaman en güncel sürümü gösterir."
+          "Telzyra geliştikçe bu politikayı güncelleyeceğiz. Üstteki tarih her zaman son sürümü gösterir."
         ]
       },
       {
@@ -159,7 +164,7 @@
       {
         "h": "6. Planlar ve ödemeler",
         "p": [
-          "Ücretli planlar, seçilen aylık veya yıllık dönem için ödeme sırasında gösterilen para biriminde peşin olarak faturalandırılır. Fiyatlara geçerli vergiler dahil değildir. Plan limitleri fiyatlandırma sayfasında açıklanmıştır. Planınızın fiyatı değişirse, değişiklik yürürlüğe girmeden önce sizi bilgilendiririz. Planınızı dilediğiniz zaman değiştirebilir veya iptal edebilirsiniz; iptal, mevcut fatura döneminin sonunda geçerli olur. İadeler yasanın gerektirdiği durumlarda yapılır."
+          "Ücretli planlar, seçilen aylık veya yıllık dönem için ödeme sırasında gösterilen para biriminde peşin olarak faturalandırılır. Fiyatlara geçerli vergiler dahil değildir. Plan limitleri fiyatlandırma sayfasında açıklanmıştır. Planınızın fiyatı değişirse, değişiklik yürürlüğe girmeden önce sizi bilgilendiririz. Planınızı dilediğiniz zaman değiştirebilir veya iptal edebilirsiniz; iptal, mevcut fatura döneminin sonunda geçerli olur. İadeler yasanın gerektirdiği durumlarda yapılır. Ücretli planları, kayıtlı satıcı (merchant of record) olarak hareket eden iş ortağımız Paddle.com satar; ödeme, fatura ve vergileri de o yönetir. Paddle kendi koşullarını ödeme sırasında gösterir. Plan değişikliği hemen geçerli olur, fiyat farkı tahsil edilir veya hesabınıza yazılır."
         ]
       },
       {
@@ -227,7 +232,7 @@
       {
         "h": "3. Her şeyi silin",
         "p": [
-          "Telzyra hesabınızı ve tüm çalışma alanı verilerinizi silmek veya sorularınız için hesabınızın e-posta adresinden hello@telzyra.com adresine yazın. 30 gün içinde onaylarız."
+          "Telzyra hesabınızı ve tüm çalışma alanı verilerini Ayarlar → Hesabı sil bölümünden kendiniz silebilirsiniz. Giriş yapamıyorsanız veya sorunuz varsa hesabınızın adresinden hello@telzyra.com’a yazın. 30 gün içinde onaylarız."
         ]
       }
     ],

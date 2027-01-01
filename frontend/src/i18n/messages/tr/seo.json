@@ -43,5 +43,21 @@
   "dataDeletion": {
     "title": "Veri Silme",
     "description": "Telzyra'nın Facebook, Instagram ve diğer bağlı uygulamalardan tuttuğu verileri nasıl sileceğiniz ve bir silme talebini nasıl kontrol edeceğiniz."
+  },
+  "forgotPassword": {
+    "title": "Şifre sıfırlama",
+    "description": "Şifre sıfırlama · Telzyra"
+  },
+  "resetPassword": {
+    "title": "Yeni şifre",
+    "description": "Yeni şifre · Telzyra"
+  },
+  "verifyEmail": {
+    "title": "E-posta doğrulama",
+    "description": "E-posta doğrulama · Telzyra"
+  },
+  "pay": {
+    "title": "Ödeme",
+    "description": "Ödeme · Telzyra"
   }
 }

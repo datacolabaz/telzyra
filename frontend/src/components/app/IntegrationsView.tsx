@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDate } from "@/i18n/format";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, KeyRound, Link2, Loader2, Plug, RefreshCw, Search, Trash2, Unplug, X, XCircle } from "lucide-react";
 import { Badge, buttonClass, Card } from "@/components/ui/primitives";
@@ -69,7 +70,7 @@ export function IntegrationsView({ apiUrl, csrfToken, canManage, messages, dateL
   };
   const filtered = (connectors ?? []).filter((c) => !query || `${c.name} ${describe(c)}`.toLowerCase().includes(query.toLowerCase()));
   const nameOf = (provider: string) => connectors?.find((c) => c.id === provider)?.name ?? provider;
-  const date = (iso: string | null) => (iso ? new Intl.DateTimeFormat(dateLocale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso)) : t("integrations.connections.never"));
+  const date = (iso: string | null) => (iso ? formatDate(iso, dateLocale, "dateTime") : t("integrations.connections.never"));
 
   async function action(id: string, fn: () => Promise<void>) {
     setBusy(id);

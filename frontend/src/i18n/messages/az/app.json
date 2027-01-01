@@ -20,12 +20,22 @@
     "unavailableTitle": "İş sahənizi yükləmək mümkün olmadı",
     "unavailableBody": "Siz hələ də sistemdəsiniz, lakin Telzyra xidməti cavab vermir. Bir az sonra yenidən cəhd edin.",
     "retry": "Yenidən cəhd et",
-    "nextCta": "İnteqrasiyaları aç"
+    "nextCta": "İnteqrasiyaları aç",
+    "verifyTitle": "E-poçt ünvanınızı təsdiqləyin",
+    "verifyBody": "{email} ünvanına link göndərdik. E-poçt bildirişləri və komanda dəvətləri üçün təsdiq lazımdır.",
+    "verifyResend": "Linki yenidən göndər",
+    "verifySent": "Göndərildi. Gələnlər və spam qovluğunu yoxlayın.",
+    "inviteText": "Sizi “{workspace}” iş sahəsinə dəvət ediblər.",
+    "inviteAccept": "Qoşul"
   },
   "nav": {
     "dashboard": "İdarə paneli",
     "integrations": "İnteqrasiyalar",
-    "workflows": "İş axınları"
+    "workflows": "İş axınları",
+    "activity": "Fəaliyyət",
+    "billing": "Plan və ödəniş",
+    "settings": "Parametrlər",
+    "notifications": "Bildirişlər"
   },
   "integrations": {
     "title": "İnteqrasiyalar",
@@ -120,7 +130,8 @@
       "CIRCUIT_OPEN": "Təkrarlanan xətalara görə dayandırılıb. Bir dəqiqədən sonra yenidən cəhd edin.",
       "NOT_CONFIGURED": "Bu inteqrasiya serverdə hələ konfiqurasiya olunmayıb.",
       "BLOCKED_DESTINATION": "Bu ünvana icazə verilmir.",
-      "UNKNOWN": "Gözlənilməz xəta."
+      "UNKNOWN": "Gözlənilməz xəta.",
+      "PLAN_LIMIT": "Planınıza bu addım daxil deyil və ya aylıq limit dolub."
     },
     "descriptions": {
       "telegram": "Telegram botunuzla mesaj göndərin və gələn mesajlara cavab verin.",
@@ -134,7 +145,12 @@
       "facebook-pages": "İdarə etdiyiniz Facebook səhifələrində yazı və şəkil paylaşın.",
       "instagram": "Instagram Biznes və ya Kreator hesabında şəkil, karusel və reels paylaşın.",
       "webhook": "İstənilən xidmət unikal ünvanınıza HTTPS sorğusu göndərəndə iş axınını başladın.",
-      "http": "İstənilən API-yə HTTP sorğusu göndərin."
+      "http": "İstənilən API-yə HTTP sorğusu göndərin.",
+      "schedule": "İş axınını müəyyən vaxtda və ya intervalla başladır.",
+      "logic": "İcraları süzgəcdən keçirir və növbəti addımları seçir.",
+      "ai": "Süni intellektlə məlumat çıxarır, təsnif edir, xülasə və ya mətn yazır.",
+      "data_store": "İş sahənizdə qeydləri saxlayır və oxuyur.",
+      "email": "İş sahənizin üzvlərinə e-poçt göndərir."
     },
     "hints": {
       "telegram": "@BotFather ilə bot yaradın və tokenini bura yapışdırın.",
@@ -193,7 +209,15 @@
       "hookCopy": "Kopyala",
       "hookCopied": "Kopyalandı",
       "hookRotate": "Yeni URL",
-      "hookRotateConfirm": "Yeni URL yaradılsın? Hazırkı URL dərhal işləməyi dayandıracaq."
+      "hookRotateConfirm": "Yeni URL yaradılsın? Hazırkı URL dərhal işləməyi dayandıracaq.",
+      "runIf": "Bu addım icra olunsun",
+      "runAlways": "Həmişə",
+      "runIfTrue": "“{step}” doğrudursa",
+      "runIfFalse": "“{step}” yanlışdırsa",
+      "moveUp": "Yuxarı",
+      "moveDown": "Aşağı",
+      "viewPlans": "Planlara bax",
+      "ownWebhookNote": "Bu iş axınının URL-inə POST və ya PUT sorğusu gələndə başlayır. JSON, form və mətn məlumatları dəstəklənir."
     },
     "runs": {
       "title": "İcralar",
@@ -202,7 +226,9 @@
         "manual": "Əl ilə",
         "test": "Test",
         "webhook": "Hadisə",
-        "poll": "Sorğu (polling)"
+        "poll": "Sorğu (polling)",
+        "schedule": "Cədvəl",
+        "retry": "Təkrar icra"
       },
       "status": {
         "QUEUED": "Növbədə",
@@ -221,6 +247,241 @@
       "workflow.trigger_registration_failed": "Tətbiq tətikləyici qeydiyyatını qəbul etmədi.",
       "invalidJson": "{field} sahəsində yanlış JSON.",
       "workflow.trigger_in_use": "Bu botun mesajlarından artıq başqa aktiv iş axını istifadə edir. Əvvəlcə onu dayandırın (lokal polling rejimində hər bot üçün biri mümkündür)."
+    },
+    "fields": {
+      "frequency": "Təkrarlanma",
+      "every_minutes": "Hər (dəqiqə)",
+      "time": "Saat",
+      "weekday": "Həftənin günü",
+      "day_of_month": "Ayın günü",
+      "timezone": "Saat qurşağı",
+      "value": "Dəyər",
+      "operator": "Qayda",
+      "compare_to": "Müqayisə et",
+      "text": "Mətn",
+      "fields": "Sahələr (vergüllə)",
+      "categories": "Kateqoriyalar (vergüllə)",
+      "max_sentences": "Ən çox cümlə",
+      "language": "Dil",
+      "instructions": "Təlimat",
+      "collection": "Kolleksiya",
+      "key": "Açar",
+      "limit": "Qeyd sayı",
+      "subject": "Mövzu",
+      "to": "Yalnız (üzvün ünvanı)"
+    },
+    "options": {
+      "interval": "Hər N dəqiqədən bir",
+      "daily": "Hər gün",
+      "weekly": "Hər həftə",
+      "monthly": "Hər ay",
+      "monday": "Bazar ertəsi",
+      "tuesday": "Çərşənbə axşamı",
+      "wednesday": "Çərşənbə",
+      "thursday": "Cümə axşamı",
+      "friday": "Cümə",
+      "saturday": "Şənbə",
+      "sunday": "Bazar",
+      "equals": "bərabərdir",
+      "not_equals": "bərabər deyil",
+      "contains": "ehtiva edir",
+      "not_contains": "ehtiva etmir",
+      "starts_with": "ilə başlayır",
+      "greater_than": "böyükdür",
+      "less_than": "kiçikdir",
+      "is_empty": "boşdur",
+      "is_not_empty": "boş deyil"
+    },
+    "core": {
+      "schedule": "Cədvəl",
+      "logic": "Məntiq",
+      "ai": "Süni intellekt",
+      "data_store": "Məlumat anbarı",
+      "email": "Komandaya e-poçt",
+      "schedule.on_schedule": "Cədvəl üzrə",
+      "logic.condition": "Şərt (doğru / yanlış)",
+      "logic.filter": "Filtr (yalnız uyğun olduqda davam)",
+      "ai.extract": "Sahələri çıxar",
+      "ai.classify": "Təsnif et",
+      "ai.summarize": "Xülasə et",
+      "ai.generate": "Mətn yaz",
+      "data_store.set": "Qeydi saxla",
+      "data_store.get": "Qeydi oxu",
+      "data_store.list": "Qeydləri sırala",
+      "data_store.delete": "Qeydi sil",
+      "email.send_to_team": "Komandaya e-poçt göndər",
+      "webhook": "Vebhuk",
+      "webhook.catch_hook": "Məlumat gələndə"
     }
+  },
+  "common": {
+    "save": "Yadda saxla",
+    "saved": "Yadda saxlanıldı.",
+    "cancel": "Ləğv et",
+    "loadMore": "Daha çox göstər"
+  },
+  "errors": {
+    "generic": "Xəta baş verdi. Yenidən cəhd edin.",
+    "rate_limited": "Həddən artıq cəhd. Bir neçə dəqiqə gözləyin.",
+    "auth.forbidden": "Bunun üçün icazəniz yoxdur.",
+    "auth.unauthorized": "Sessiyanız bitib. Yenidən daxil olun.",
+    "auth.wrong_password": "Cari şifrə yanlışdır.",
+    "invalid": "Bu sahəni yoxlayın.",
+    "required": "Bu sahə mütləqdir.",
+    "nameMin": "Ən azı 2 simvol.",
+    "passwordMin": "Ən azı 8 simvol.",
+    "email": "Düzgün e-poçt ünvanı daxil edin.",
+    "email.unavailable": "E-poçt göndərişi hələ aktiv deyil.",
+    "account.no_password": "Hesabınızın şifrəsi yoxdur. Təyin etmək üçün giriş səhifəsində “Şifrəni unutmusunuz?” seçin.",
+    "account.only_owner": "Bu iş sahəsində başqa üzvlər var. Əvvəlcə başqasını sahib edin.",
+    "account.active_subscription": "Əvvəlcə abunəliyi ləğv edin.",
+    "account.email_not_verified": "Əvvəlcə öz e-poçt ünvanınızı təsdiqləyin.",
+    "member.already": "Bu şəxs artıq üzvdür.",
+    "member.last_owner": "İş sahəsinin ən azı bir sahibi olmalıdır.",
+    "plan.member_limit": "Planınıza daxil olan üzv sayı: {limit}.",
+    "plan.workflow_limit": "Planınızda aktiv iş axını limiti: {limit}. Birini dayandırın və ya planı dəyişin.",
+    "plan.schedule_too_often": "Planınızda cədvəl ən tez {minutes} dəqiqədən bir işləyir.",
+    "plan.feature_required": "Planınıza daxil deyil: {feature}.",
+    "billing.not_configured": "Ödənişlər hələ açılmayıb.",
+    "billing.unknown_plan": "Bu plan hazırda alına bilmir.",
+    "billing.same_plan": "Bu plan artıq sizdədir.",
+    "billing.no_subscription": "Abunəlik tapılmadı.",
+    "billing.provider_unavailable": "Ödəniş xidməti cavab vermir. Heç bir məbləğ tutulmayıb.",
+    "execution.still_running": "Bu icra hələ bitməyib."
+  },
+  "settings": {
+    "title": "Parametrlər",
+    "subtitle": "Profiliniz, təhlükəsizlik və komanda.",
+    "profile": "Profil",
+    "name": "Ad",
+    "email": "E-poçt",
+    "verified": "Təsdiqlənib",
+    "notVerified": "Təsdiqlənməyib",
+    "language": "Məktubların dili",
+    "emailNotifications": "İş axını uğursuz olanda və ya limit dolanda e-poçt göndər",
+    "password": "Şifrə",
+    "currentPassword": "Cari şifrə",
+    "newPassword": "Yeni şifrə",
+    "changePassword": "Şifrəni dəyiş",
+    "passwordChanged": "Şifrə dəyişdirildi. Digər cihazlardan çıxış edildi.",
+    "noPassword": "Google ilə daxil olursunuz, şifrəniz yoxdur.",
+    "sessions": "Daxil olunan cihazlar",
+    "thisDevice": "Bu cihaz",
+    "logoutOthers": "Digər cihazlardan çıx",
+    "unknownDevice": "Naməlum cihaz",
+    "workspace": "İş sahəsi",
+    "switchWorkspace": "Bura keç",
+    "team": "Komanda",
+    "teamCount": "{count} / {limit} üzv",
+    "you": "siz",
+    "inviteEmail": "E-poçt ünvanı",
+    "role": "Rol",
+    "invite": "Dəvət et",
+    "invited": "Dəvət göndərildi.",
+    "pending": "Dəvət edilib",
+    "cancelInvite": "Dəvəti ləğv et",
+    "remove": "Çıxar",
+    "leave": "Tərk et",
+    "confirmRemove": "{name} iş sahəsindən çıxarılsın?",
+    "danger": "Hesabı sil",
+    "dangerBody": "Hesabınızı, yeganə üzvü olduğunuz iş sahəsini, iş axınlarını, qoşulmaları, icra tarixçəsini və saxlanılan məlumatları silir. Bunu geri qaytarmaq mümkün deyil.",
+    "confirmPassword": "Təsdiq üçün şifrənizi daxil edin",
+    "confirmEmail": "Təsdiq üçün e-poçt ünvanınızı daxil edin",
+    "deleteAccount": "Hesabımı sil"
+  },
+  "notifications": {
+    "title": "Bildirişlər",
+    "empty": "Bildiriş yoxdur.",
+    "markRead": "Hamısını oxunmuş et",
+    "new": "Yeni",
+    "types": {
+      "workflow.failed": "“{workflow}” iş axını “{step}” addımında uğursuz oldu ({code}).",
+      "usage.warning": "Bu ayın {limit} əməliyyatının 80%-i istifadə olunub.",
+      "usage.limit": "Bu ayın {limit} əməliyyatının hamısı istifadə olunub. İş axınları dayanıb.",
+      "connection.expired": "{name} yenidən qoşulmalıdır.",
+      "billing.past_due": "Son ödəniş alınmadı. Ödəniş üsulunu yeniləyin.",
+      "billing.updated": "Hazırkı planınız: {plan}.",
+      "member.joined": "{name} iş sahəsinə qoşuldu."
+    }
+  },
+  "activity": {
+    "title": "Fəaliyyət",
+    "subtitle": "İş axınlarınızın icrası. Test icraları statistikaya daxil deyil.",
+    "period": "Dövr",
+    "days": "{count} gün",
+    "runs": "İcralar",
+    "successRate": "Uğur faizi",
+    "avgTime": "Orta müddət",
+    "operations": "Bu ayın əməliyyatları",
+    "ofLimit": "{limit} limitdən",
+    "chart": "Günlük icralar",
+    "table": "Cədvəl kimi göstər",
+    "day": "Gün",
+    "top": "Ən çox işləyən iş axınları",
+    "history": "İcra tarixçəsi",
+    "all": "Hamısı",
+    "failedOnly": "Uğursuz",
+    "empty": "Burada icra yoxdur.",
+    "details": "Təfərrüat",
+    "retry": "Yenidən icra et",
+    "retried": "Eyni məlumatla yenidən başladıldı.",
+    "openWorkflow": "İş axınını aç"
+  },
+  "billing": {
+    "title": "Plan və ödəniş",
+    "subtitle": "Planınız, istifadə və abunəlik.",
+    "current": "Cari plan",
+    "usage": "Bu ayın istifadəsi",
+    "operations": "Əməliyyatlar",
+    "aiSteps": "Süni intellekt addımları",
+    "renews": "{date} tarixində yenilənir",
+    "ends": "{date} tarixində bitir",
+    "pastDue": "Son ödəniş alınmadı. Planı saxlamaq üçün ödəniş üsulunu yeniləyin.",
+    "manage": "Kart, fakturalar, ləğvetmə",
+    "choose": "{plan} planını seç",
+    "monthly": "Aylıq",
+    "yearly": "İllik",
+    "perMonth": "/ ay",
+    "perYear": "/ il",
+    "notOpen": "Ödənişli planlar hələ satışda deyil. Pulsuz plandasınız.",
+    "sandbox": "Test rejimi: real pul tutulmur.",
+    "ownerOnly": "Planı yalnız sahiblər dəyişə bilər.",
+    "confirmChange": "{plan} planına keçilsin? Qiymət fərqi indi tutulacaq və ya hesabınıza yazılacaq.",
+    "changing": "Ödəniş xidməti təsdiq edən kimi plan dəyişəcək."
+  },
+  "templates": {
+    "title": "Şablondan başlayın",
+    "items": {
+      "formTelegram": {
+        "name": "Form müraciəti → Telegram mesajı",
+        "description": "Saytınızdakı form vebhuka məlumat göndərir, bot isə söhbətinizə yazır."
+      },
+      "formStore": {
+        "name": "Form müraciəti → yadda saxla və e-poçt göndər",
+        "description": "Hər müraciəti məlumat anbarında saxlayır və komandanıza e-poçt göndərir."
+      },
+      "dailyCheck": {
+        "name": "Gündəlik API yoxlaması",
+        "description": "Hər səhər bir ünvana sorğu göndərir və nəticəni saxlayır."
+      },
+      "bigOrders": {
+        "name": "Böyük sifarişlər üçün xəbərdarlıq",
+        "description": "Məbləği yoxlayır və yalnız böyük sifarişlər üçün Telegram mesajı göndərir."
+      },
+      "aiSort": {
+        "name": "Mesajları süni intellektlə çeşidlə",
+        "description": "Botunuza gələn mesajları təsnif edir və satış müraciətlərini saxlayır."
+      },
+      "aiExtract": {
+        "name": "Mətndən məlumat çıxar",
+        "description": "Daxil olan mətndən ad, şirkət və məbləği çıxarır."
+      }
+    },
+    "needs": "{plan} planından"
+  },
+  "features": {
+    "conditionalLogic": "şərtlər və filtrlər",
+    "aiSteps": "süni intellekt addımları",
+    "webhooks": "vebhuklar"
   }
 }

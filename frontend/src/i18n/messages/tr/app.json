@@ -20,12 +20,22 @@
     "unavailableTitle": "Çalışma alanınız yüklenemedi",
     "unavailableBody": "Oturumunuz hâlâ açık, ancak Telzyra hizmeti yanıt vermiyor. Lütfen biraz sonra tekrar deneyin.",
     "retry": "Tekrar dene",
-    "nextCta": "Entegrasyonları aç"
+    "nextCta": "Entegrasyonları aç",
+    "verifyTitle": "E-posta adresinizi doğrulayın",
+    "verifyBody": "{email} adresine bir bağlantı gönderdik. E-posta uyarıları ve ekip davetleri için doğrulama gerekir.",
+    "verifyResend": "Bağlantıyı yeniden gönder",
+    "verifySent": "Gönderildi. Gelen kutunuzu ve spam klasörünü kontrol edin.",
+    "inviteText": "“{workspace}” çalışma alanına davet edildiniz.",
+    "inviteAccept": "Katıl"
   },
   "nav": {
     "dashboard": "Panel",
     "integrations": "Entegrasyonlar",
-    "workflows": "İş akışları"
+    "workflows": "İş akışları",
+    "activity": "Etkinlik",
+    "billing": "Plan ve ödeme",
+    "settings": "Ayarlar",
+    "notifications": "Bildirimler"
   },
   "integrations": {
     "title": "Entegrasyonlar",
@@ -120,7 +130,8 @@
       "CIRCUIT_OPEN": "Tekrarlanan sağlayıcı hataları nedeniyle duraklatıldı. Bir dakika sonra tekrar deneyin.",
       "NOT_CONFIGURED": "Bu entegrasyon sunucuda henüz yapılandırılmadı.",
       "BLOCKED_DESTINATION": "Bu adrese izin verilmiyor.",
-      "UNKNOWN": "Beklenmeyen hata."
+      "UNKNOWN": "Beklenmeyen hata.",
+      "PLAN_LIMIT": "Planınız bu adımı içermiyor veya aylık sınır doldu."
     },
     "descriptions": {
       "telegram": "Telegram botunuzla mesaj gönderin ve gelen mesajlara yanıt verin.",
@@ -134,7 +145,12 @@
       "facebook-pages": "Yönettiğiniz Facebook sayfalarında gönderi ve fotoğraf paylaşın.",
       "instagram": "Instagram İşletme veya İçerik Üretici hesabında fotoğraf, carousel ve reels paylaşın.",
       "webhook": "Herhangi bir servis size özel adrese HTTPS isteği gönderdiğinde iş akışını başlatın.",
-      "http": "Herhangi bir API'ye HTTP isteği gönderin."
+      "http": "Herhangi bir API'ye HTTP isteği gönderin.",
+      "schedule": "İş akışını belirli bir saatte veya aralıkla başlatır.",
+      "logic": "Çalıştırmaları filtreler ve sonraki adımları seçer.",
+      "ai": "Yapay zekâ ile veri çıkarır, sınıflandırır, özetler veya metin yazar.",
+      "data_store": "Çalışma alanınızda kayıt saklar ve okur.",
+      "email": "Çalışma alanı üyelerine e-posta gönderir."
     },
     "hints": {
       "telegram": "@BotFather ile bir bot oluşturun ve token'ını yapıştırın.",
@@ -193,7 +209,15 @@
       "hookCopy": "Kopyala",
       "hookCopied": "Kopyalandı",
       "hookRotate": "Yeni URL",
-      "hookRotateConfirm": "Yeni URL oluşturulsun mu? Mevcut URL hemen çalışmayı durduracak."
+      "hookRotateConfirm": "Yeni URL oluşturulsun mu? Mevcut URL hemen çalışmayı durduracak.",
+      "runIf": "Bu adımı çalıştır",
+      "runAlways": "Her zaman",
+      "runIfTrue": "“{step}” doğruysa",
+      "runIfFalse": "“{step}” yanlışsa",
+      "moveUp": "Yukarı",
+      "moveDown": "Aşağı",
+      "viewPlans": "Planları gör",
+      "ownWebhookNote": "Bu iş akışının URL’sine POST veya PUT isteği geldiğinde başlar. JSON, form ve metin verileri desteklenir."
     },
     "runs": {
       "title": "Çalıştırmalar",
@@ -202,7 +226,9 @@
         "manual": "Elle",
         "test": "Test",
         "webhook": "Olay",
-        "poll": "Yoklama"
+        "poll": "Yoklama",
+        "schedule": "Zamanlama",
+        "retry": "Yeniden çalıştırma"
       },
       "status": {
         "QUEUED": "Sırada",
@@ -221,6 +247,241 @@
       "workflow.trigger_registration_failed": "Uygulama tetikleyici kaydını kabul etmedi.",
       "invalidJson": "{field} alanında geçersiz JSON.",
       "workflow.trigger_in_use": "Bu botun mesajlarını zaten başka bir etkin iş akışı kullanıyor. Önce onu duraklatın (yerel yoklama modunda bot başına bir tane)."
+    },
+    "fields": {
+      "frequency": "Tekrar",
+      "every_minutes": "Her (dakika)",
+      "time": "Saat",
+      "weekday": "Haftanın günü",
+      "day_of_month": "Ayın günü",
+      "timezone": "Saat dilimi",
+      "value": "Değer",
+      "operator": "Kural",
+      "compare_to": "Karşılaştır",
+      "text": "Metin",
+      "fields": "Alanlar (virgülle)",
+      "categories": "Kategoriler (virgülle)",
+      "max_sentences": "En fazla cümle",
+      "language": "Dil",
+      "instructions": "Talimat",
+      "collection": "Koleksiyon",
+      "key": "Anahtar",
+      "limit": "Kayıt sayısı",
+      "subject": "Konu",
+      "to": "Yalnızca (üyenin adresi)"
+    },
+    "options": {
+      "interval": "Her N dakikada",
+      "daily": "Her gün",
+      "weekly": "Her hafta",
+      "monthly": "Her ay",
+      "monday": "Pazartesi",
+      "tuesday": "Salı",
+      "wednesday": "Çarşamba",
+      "thursday": "Perşembe",
+      "friday": "Cuma",
+      "saturday": "Cumartesi",
+      "sunday": "Pazar",
+      "equals": "eşittir",
+      "not_equals": "eşit değildir",
+      "contains": "içerir",
+      "not_contains": "içermez",
+      "starts_with": "ile başlar",
+      "greater_than": "büyüktür",
+      "less_than": "küçüktür",
+      "is_empty": "boştur",
+      "is_not_empty": "boş değildir"
+    },
+    "core": {
+      "schedule": "Zamanlama",
+      "logic": "Mantık",
+      "ai": "Yapay zekâ",
+      "data_store": "Veri deposu",
+      "email": "Ekip e-postası",
+      "schedule.on_schedule": "Zamanlamaya göre",
+      "logic.condition": "Koşul (doğru / yanlış)",
+      "logic.filter": "Filtre (yalnızca uyuyorsa devam)",
+      "ai.extract": "Alanları çıkar",
+      "ai.classify": "Sınıflandır",
+      "ai.summarize": "Özetle",
+      "ai.generate": "Metin yaz",
+      "data_store.set": "Kaydı sakla",
+      "data_store.get": "Kaydı oku",
+      "data_store.list": "Kayıtları listele",
+      "data_store.delete": "Kaydı sil",
+      "email.send_to_team": "Ekibe e-posta gönder",
+      "webhook": "Webhook",
+      "webhook.catch_hook": "Veri geldiğinde"
     }
+  },
+  "common": {
+    "save": "Kaydet",
+    "saved": "Kaydedildi.",
+    "cancel": "İptal",
+    "loadMore": "Daha fazla göster"
+  },
+  "errors": {
+    "generic": "Bir sorun oluştu. Lütfen tekrar deneyin.",
+    "rate_limited": "Çok fazla deneme. Lütfen birkaç dakika bekleyin.",
+    "auth.forbidden": "Bunu yapma izniniz yok.",
+    "auth.unauthorized": "Oturumunuz sona erdi. Yeniden giriş yapın.",
+    "auth.wrong_password": "Mevcut şifre yanlış.",
+    "invalid": "Bu alanı kontrol edin.",
+    "required": "Bu alan zorunludur.",
+    "nameMin": "En az 2 karakter.",
+    "passwordMin": "En az 8 karakter.",
+    "email": "Geçerli bir e-posta adresi girin.",
+    "email.unavailable": "E-posta gönderimi henüz kullanılamıyor.",
+    "account.no_password": "Hesabınızın şifresi yok. Belirlemek için giriş sayfasında “Şifremi unuttum”u kullanın.",
+    "account.only_owner": "Bu çalışma alanında başka üyeler var. Önce başka birini sahip yapın.",
+    "account.active_subscription": "Önce aboneliğinizi iptal edin.",
+    "account.email_not_verified": "Önce kendi e-posta adresinizi doğrulayın.",
+    "member.already": "Bu kişi zaten üye.",
+    "member.last_owner": "Çalışma alanının en az bir sahibi olmalıdır.",
+    "plan.member_limit": "Planınızdaki üye sayısı: {limit}.",
+    "plan.workflow_limit": "Planınızdaki etkin iş akışı sınırı: {limit}. Birini duraklatın veya planı değiştirin.",
+    "plan.schedule_too_often": "Planınızda zamanlama en sık {minutes} dakikada bir çalışır.",
+    "plan.feature_required": "Planınıza dahil değil: {feature}.",
+    "billing.not_configured": "Ödemeler henüz açık değil.",
+    "billing.unknown_plan": "Bu plan şu anda satın alınamıyor.",
+    "billing.same_plan": "Bu plan zaten sizde.",
+    "billing.no_subscription": "Abonelik bulunamadı.",
+    "billing.provider_unavailable": "Ödeme hizmeti yanıt vermiyor. Ücret alınmadı.",
+    "execution.still_running": "Bu çalıştırma henüz bitmedi."
+  },
+  "settings": {
+    "title": "Ayarlar",
+    "subtitle": "Profiliniz, güvenlik ve ekip.",
+    "profile": "Profil",
+    "name": "Ad",
+    "email": "E-posta",
+    "verified": "Doğrulandı",
+    "notVerified": "Doğrulanmadı",
+    "language": "E-posta dili",
+    "emailNotifications": "Bir iş akışı başarısız olduğunda veya sınıra ulaşıldığında e-posta gönder",
+    "password": "Şifre",
+    "currentPassword": "Mevcut şifre",
+    "newPassword": "Yeni şifre",
+    "changePassword": "Şifreyi değiştir",
+    "passwordChanged": "Şifre değiştirildi. Diğer cihazlardan çıkış yapıldı.",
+    "noPassword": "Google ile giriş yapıyorsunuz, şifreniz yok.",
+    "sessions": "Oturum açık cihazlar",
+    "thisDevice": "Bu cihaz",
+    "logoutOthers": "Diğer cihazlardan çıkış yap",
+    "unknownDevice": "Bilinmeyen cihaz",
+    "workspace": "Çalışma alanı",
+    "switchWorkspace": "Geç",
+    "team": "Ekip",
+    "teamCount": "{count} / {limit} üye",
+    "you": "siz",
+    "inviteEmail": "E-posta adresi",
+    "role": "Rol",
+    "invite": "Davet et",
+    "invited": "Davet gönderildi.",
+    "pending": "Davet edildi",
+    "cancelInvite": "Daveti iptal et",
+    "remove": "Çıkar",
+    "leave": "Ayrıl",
+    "confirmRemove": "{name} çalışma alanından çıkarılsın mı?",
+    "danger": "Hesabı sil",
+    "dangerBody": "Hesabınızı ve tek üyesi olduğunuz çalışma alanını siler: iş akışları, bağlantılar, geçmiş ve kayıtlı veriler. Bu işlem geri alınamaz.",
+    "confirmPassword": "Onaylamak için şifrenizi girin",
+    "confirmEmail": "Onaylamak için e-posta adresinizi girin",
+    "deleteAccount": "Hesabımı sil"
+  },
+  "notifications": {
+    "title": "Bildirimler",
+    "empty": "Bildirim yok.",
+    "markRead": "Tümünü okundu işaretle",
+    "new": "Yeni",
+    "types": {
+      "workflow.failed": "“{workflow}”, “{step}” adımında başarısız oldu ({code}).",
+      "usage.warning": "Bu ayki {limit} işlemin %80’i kullanıldı.",
+      "usage.limit": "Bu ayki {limit} işlemin tamamı kullanıldı. İş akışları durdu.",
+      "connection.expired": "{name} yeniden bağlanmalı.",
+      "billing.past_due": "Son ödeme başarısız oldu. Ödeme yönteminizi güncelleyin.",
+      "billing.updated": "Planınız artık: {plan}.",
+      "member.joined": "{name} çalışma alanına katıldı."
+    }
+  },
+  "activity": {
+    "title": "Etkinlik",
+    "subtitle": "İş akışlarınızın çalışması. Test çalıştırmaları istatistiğe dahil değildir.",
+    "period": "Dönem",
+    "days": "{count} gün",
+    "runs": "Çalıştırmalar",
+    "successRate": "Başarı oranı",
+    "avgTime": "Ortalama süre",
+    "operations": "Bu ayki işlemler",
+    "ofLimit": "/ {limit}",
+    "chart": "Günlük çalıştırmalar",
+    "table": "Tablo olarak göster",
+    "day": "Gün",
+    "top": "En yoğun iş akışları",
+    "history": "Çalıştırma geçmişi",
+    "all": "Tümü",
+    "failedOnly": "Başarısız",
+    "empty": "Burada çalıştırma yok.",
+    "details": "Ayrıntılar",
+    "retry": "Yeniden çalıştır",
+    "retried": "Aynı verilerle yeniden başlatıldı.",
+    "openWorkflow": "İş akışını aç"
+  },
+  "billing": {
+    "title": "Plan ve ödeme",
+    "subtitle": "Planınız, kullanım ve abonelik.",
+    "current": "Mevcut plan",
+    "usage": "Bu ayki kullanım",
+    "operations": "İşlemler",
+    "aiSteps": "Yapay zekâ adımları",
+    "renews": "{date} tarihinde yenilenir",
+    "ends": "{date} tarihinde sona erer",
+    "pastDue": "Son ödeme başarısız. Planı korumak için ödeme yönteminizi güncelleyin.",
+    "manage": "Kart, faturalar, iptal",
+    "choose": "{plan} planını seç",
+    "monthly": "Aylık",
+    "yearly": "Yıllık",
+    "perMonth": "/ ay",
+    "perYear": "/ yıl",
+    "notOpen": "Ücretli planlar henüz satışta değil. Ücretsiz plandasınız.",
+    "sandbox": "Test modu: gerçek para çekilmez.",
+    "ownerOnly": "Planı yalnızca sahipler değiştirebilir.",
+    "confirmChange": "{plan} planına geçilsin mi? Fiyat farkı şimdi tahsil edilir veya hesabınıza yazılır.",
+    "changing": "Ödeme hizmeti onaylar onaylamaz plan değişir."
+  },
+  "templates": {
+    "title": "Şablondan başlayın",
+    "items": {
+      "formTelegram": {
+        "name": "Form kaydı → Telegram mesajı",
+        "description": "Web sitenizdeki form bir webhook’a veri gönderir, bot sohbetinize yazar."
+      },
+      "formStore": {
+        "name": "Form kaydı → kaydet ve e-posta gönder",
+        "description": "Her kaydı veri deposunda saklar ve ekibinize e-posta gönderir."
+      },
+      "dailyCheck": {
+        "name": "Günlük API kontrolü",
+        "description": "Her sabah bir adrese istek gönderir ve sonucu kaydeder."
+      },
+      "bigOrders": {
+        "name": "Büyük siparişler için uyarı",
+        "description": "Tutarı kontrol eder ve yalnızca büyük siparişlerde Telegram mesajı gönderir."
+      },
+      "aiSort": {
+        "name": "Mesajları yapay zekâ ile ayır",
+        "description": "Botunuza gelen mesajları sınıflandırır ve satış taleplerini kaydeder."
+      },
+      "aiExtract": {
+        "name": "Metinden veri çıkar",
+        "description": "Gelen metinden ad, şirket ve tutarı çıkarır."
+      }
+    },
+    "needs": "{plan} planından itibaren"
+  },
+  "features": {
+    "conditionalLogic": "koşullar ve filtreler",
+    "aiSteps": "yapay zekâ adımları",
+    "webhooks": "webhook’lar"
   }
 }
