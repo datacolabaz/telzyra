@@ -5,8 +5,13 @@
   "nameMin": "Name must be at least {min} characters.",
   "auth.invalid_credentials": "The email or password is incorrect.",
   "auth.email_taken": "An account with this email already exists.",
-  "service.unavailable": "Account services are not available yet. Please try again later.",
+  "service.unavailable": "We can't reach the account service right now. Please try again in a moment.",
   "unknown": "Something went wrong. Please try again.",
   "rate_limited": "Too many attempts. Please wait a few minutes and try again.",
-  "auth.unauthorized": "Your session has expired. Please log in again."
+  "auth.unauthorized": "Your session has expired. Please log in again.",
+  "auth.csrf_failed": "Your session could not be verified. Refresh the page and try again.",
+  "auth.forbidden": "You don't have permission to do this.",
+  "invalid": "Check this field: the value is not valid.",
+  "invalid_json": "Check this field: the value is not valid.",
+  "not_found": "The requested item was not found."
 }

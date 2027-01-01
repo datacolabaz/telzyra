@@ -51,14 +51,15 @@ export function createApp({ db, rateLimitMax }: AppDeps) {
   // ── /v1: JSON API for the web app ─────────────────────────────────────────
   const v1 = express.Router();
   v1.use(cors({ origin: env.CORS_ORIGINS, credentials: true }));
+  // Public and static: answered before the session lookup, so it never touches the database.
+  v1.get("/plans", (_req, res) => {
+    res.set("Cache-Control", "public, max-age=300").json(PLANS);
+  });
   v1.use(express.json({ limit: "1mb" }));
   v1.use(cookieParser());
   v1.use(originGuard);
   v1.use(loadSession(sessions));
 
-  v1.get("/plans", (_req, res) => {
-    res.set("Cache-Control", "public, max-age=300").json(PLANS);
-  });
   v1.use("/auth", authRouter({ db, sessions, audit, rateLimitMax }));
 
   app.use("/v1", v1);

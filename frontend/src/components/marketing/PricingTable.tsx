@@ -71,7 +71,7 @@ export function PricingTable({
   const currency = saved ?? defaultCurrency;
 
   const segment = (active: boolean) =>
-    `inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-sm font-medium transition-colors ${
+    `inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm sm:px-3.5 font-medium transition-colors ${
       active ? "bg-white text-ink-950 shadow-[var(--shadow-card)]" : "text-ink-500 hover:text-ink-900"
     }`;
 
@@ -89,7 +89,7 @@ export function PricingTable({
           ))}
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-col items-center gap-2 sm:flex-row sm:gap-2.5">
           <span id="currency-label" className="text-sm text-ink-500">{labels.currency}:</span>
           <div role="radiogroup" aria-labelledby="currency-label" className="inline-flex rounded-xl bg-ink-50 p-1 ring-1 ring-inset ring-ink-100">
             {currencies.map((c) => (
@@ -143,7 +143,7 @@ export function PricingTable({
               </p>
               <p className="mt-1 min-h-5 text-xs text-ink-400">{note}</p>
               <Link
-                href={`${plan.href}&currency=${currency}`}
+                href={plan.href}
                 className={`${buttonClass(plan.highlighted ? "primary" : "secondary", "lg")} mt-6 w-full`}
               >
                 {plan.cta}

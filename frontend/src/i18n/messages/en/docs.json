@@ -1,7 +1,7 @@
 {
   "title": "Documentation",
   "intro": "Learn how Telzyra works: the core concepts, how a workflow runs and which building blocks are available.",
-  "status": "Telzyra is in early access. The visual editor and accounts are being prepared for launch, so this guide describes how the platform works and will grow as features are released.",
+  "status": "Telzyra is in early access. Accounts are open; the visual editor, workflow runs and connectors are still being prepared for launch. This guide describes how the platform will work and grows as features are released.",
   "contents": "On this page",
   "overview": {
     "h": "What is Telzyra?",

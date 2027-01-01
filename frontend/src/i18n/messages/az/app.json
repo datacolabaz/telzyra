@@ -15,6 +15,10 @@
     },
     "nextTitle": "Növbəti addım",
     "nextBody": "Tətbiqlərinizin (Telegram, Google Sheets, Slack, Notion və digərləri) qoşulması növbəti təqdim olunacaq imkandır. Bütün qoşulmaları bu paneldən idarə edə biləcəksiniz.",
-    "logout": "Çıxış"
+    "logout": "Çıxış",
+    "logoutFailed": "Çıxış alınmadı. Bağlantınızı yoxlayıb yenidən cəhd edin.",
+    "unavailableTitle": "İş sahənizi yükləmək mümkün olmadı",
+    "unavailableBody": "Siz hələ də sistemdəsiniz, lakin Telzyra xidməti cavab vermir. Bir az sonra yenidən cəhd edin.",
+    "retry": "Yenidən cəhd et"
   }
 }

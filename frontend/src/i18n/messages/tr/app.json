@@ -15,6 +15,10 @@
     },
     "nextTitle": "Sırada ne var",
     "nextBody": "Uygulamalarınızı (Telegram, Google Sheets, Slack, Notion ve daha fazlası) bağlamak, yayınlanacak bir sonraki özellik. Tüm bağlantıları bu panelden yönetebileceksiniz.",
-    "logout": "Çıkış yap"
+    "logout": "Çıkış yap",
+    "logoutFailed": "Çıkış yapılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+    "unavailableTitle": "Çalışma alanınız yüklenemedi",
+    "unavailableBody": "Oturumunuz hâlâ açık, ancak Telzyra hizmeti yanıt vermiyor. Lütfen biraz sonra tekrar deneyin.",
+    "retry": "Tekrar dene"
   }
 }

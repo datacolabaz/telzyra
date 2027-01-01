@@ -1,7 +1,7 @@
 /**
  * Plan catalogue: the source of truth served at GET /v1/plans.
- * The frontend keeps the same values in frontend/src/config/plans.ts only as a fallback
- * for when this API is unreachable (for example during the frontend build).
+ * The website compiles the same values in (frontend/src/config/plans.ts) so showing prices does not
+ * wake this API; test/unit/plans.test.ts fails if the two drift apart.
  * Prices are fixed per-currency price points (placeholders until billing is set up).
  */
 export type Currency = "AZN" | "USD" | "TRY" | "RUB";

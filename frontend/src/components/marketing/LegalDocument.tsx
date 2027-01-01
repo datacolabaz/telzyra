@@ -3,7 +3,7 @@ import { LOCALES } from "@/i18n/config";
 import { getLocale, getTranslations } from "@/i18n/server";
 
 /** Date the current Privacy Policy and Terms were last changed. Update with every revision. */
-export const LEGAL_UPDATED = "2026-11-07";
+export const LEGAL_UPDATED = "2027-01-01";
 
 export interface LegalSection {
   h: string;

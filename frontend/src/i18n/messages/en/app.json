@@ -15,6 +15,10 @@
     },
     "nextTitle": "What's next",
     "nextBody": "Connecting your apps (Telegram, Google Sheets, Slack, Notion and more) is the next feature being released. You will be able to manage every connection from this dashboard.",
-    "logout": "Log out"
+    "logout": "Log out",
+    "logoutFailed": "Could not log you out. Check your connection and try again.",
+    "unavailableTitle": "We can't load your workspace",
+    "unavailableBody": "You are still logged in, but the Telzyra service is not responding. Please try again in a moment.",
+    "retry": "Try again"
   }
 }

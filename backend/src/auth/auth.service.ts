@@ -47,10 +47,15 @@ export function parseOrThrow<T extends z.ZodType>(schema: T, input: unknown): z.
   throw Errors.validation(fields);
 }
 
-function slugify(name: string): string {
+/** Letters that Unicode decomposition does not turn into a Latin base letter. */
+const LATIN: Record<string, string> = { ə: "e", ı: "i", ß: "ss" };
+
+export function slugify(name: string): string {
   const base = name
     .toLowerCase()
     .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[əıß]/g, (c) => LATIN[c]!)
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 40);

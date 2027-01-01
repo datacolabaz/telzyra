@@ -1,4 +1,4 @@
-import { BILLING, getPlans } from "@/config/plans";
+import { BILLING, PLANS } from "@/config/plans";
 import { CURRENCIES, CURRENCY_ORDER } from "@/config/currency";
 import { LOCALES } from "@/i18n/config";
 import { localizedPath } from "@/i18n/routing";
@@ -10,9 +10,8 @@ export async function Pricing() {
   const locale = await getLocale();
   const t = await getTranslations("pricing");
   const fmt = await getFormatters();
-  const plans = await getPlans();
 
-  const cards: PricingCardData[] = plans.map((p) => {
+  const cards: PricingCardData[] = PLANS.map((p) => {
     const l = p.limits;
     return {
       id: p.id,

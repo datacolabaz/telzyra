@@ -3,7 +3,7 @@
   "contents": "Contents",
   "privacy": {
     "title": "Privacy Policy",
-    "intro": "This Privacy Policy explains what information Telzyra collects, why we collect it and what rights you have. Telzyra is currently in early access: the public website is live, and user accounts are not open yet. We will update this policy before accounts launch.",
+    "intro": "This Privacy Policy explains what information Telzyra collects, why we collect it and what rights you have. Telzyra is currently in early access: the public website is live, and you can create an account. The workflow editor, app connections and payments are not open yet; we will update this policy before they launch.",
     "sections": [
       {
         "h": "1. Who we are",
@@ -13,7 +13,7 @@
       },
       {
         "h": "2. Information we collect today",
-        "p": ["While accounts are not yet open, we only process the following:"],
+        "p": ["When you visit the website or write to us, we process the following:"],
         "list": [
           "Preference cookies: TELZYRA_LOCALE stores your chosen language, and TELZYRA_CURRENCY stores your chosen pricing currency. Both are kept for up to 12 months and are used only to remember your choice.",
           "Technical logs: when you visit the site, our hosting provider automatically records your IP address, browser type, the page requested and the time. We use these logs only to operate and protect the service.",
@@ -29,10 +29,11 @@
         ]
       },
       {
-        "h": "4. Information we will collect when accounts launch",
-        "p": ["When you create a Telzyra account, we will process:"],
+        "h": "4. Information we process when you have an account",
+        "p": ["When you create a Telzyra account, we process the data below. Data about workflows, connections and payments is processed only once those features launch:"],
         "list": [
           "Account data: your name, email address and password (stored only in hashed form).",
+          "Login sessions: a strictly necessary cookie (tz_session) keeps you logged in for up to 30 days. For security we record the IP address and browser type of each login.",
           "Workspace data: workflows you build, settings and team members you invite.",
           "Connection credentials: access keys for apps you connect, stored encrypted.",
           "Execution data: inputs, outputs and logs of your workflow runs, kept for the period set by your plan.",
@@ -80,7 +81,7 @@
       {
         "h": "11. Changes to this policy",
         "p": [
-          "We will update this policy as Telzyra develops, in particular before accounts and payments launch. The date at the top always shows the latest version."
+          "We will update this policy as Telzyra develops, in particular before app connections and payments launch. The date at the top always shows the latest version."
         ]
       },
       {
@@ -102,7 +103,7 @@
       {
         "h": "2. Accounts",
         "p": [
-          "To use the platform, you will need an account. You must provide accurate information, keep your password secure and be at least 16 years old. If you use Telzyra on behalf of an organization, you confirm that you are authorized to accept these Terms for it. You are responsible for activity in your account."
+          "To use the platform, you need an account. You must provide accurate information, keep your password secure and be at least 16 years old. If you use Telzyra on behalf of an organization, you confirm that you are authorized to accept these Terms for it. You are responsible for activity in your account."
         ]
       },
       {

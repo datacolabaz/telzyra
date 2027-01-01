@@ -1,11 +1,11 @@
-import { cacheLife } from "next/cache";
 import type { Currency } from "./currency";
 
 /**
  * Subscription plans.
  *
- * Contract for GET /v1/plans on the Telzyra Platform API. Limits are configured in the
- * backend; the values below are PLACEHOLDER DEFAULTS used only until the API is live.
+ * Same values as GET /v1/plans on the Platform API (backend/src/plans.ts); a backend test fails
+ * if the two drift apart. They are compiled in rather than fetched: fetching identical data would
+ * wake the sleeping API on every cache refresh. Values are placeholders until billing is set up.
  * Plan names and descriptions are localized via messages/<locale>/pricing.json (plans.<id>).
  */
 export type PlanId = "free" | "starter" | "pro" | "business";
@@ -67,19 +67,3 @@ export const PLANS: Plan[] = [
     features: ["webhooks", "conditionalLogic", "aiSteps", "teamRoles", "prioritySupport"],
   },
 ];
-
-/** Fetch plans from the API when configured; fall back to defaults. */
-export async function getPlans(): Promise<Plan[]> {
-  "use cache";
-  cacheLife("hours");
-  const api = process.env.TELZYRA_API_URL;
-  if (!api) return PLANS;
-  try {
-    // Short timeout: during the build the API may be unreachable; defaults are used then.
-    const res = await fetch(`${api}/v1/plans`, { signal: AbortSignal.timeout(3000) });
-    if (!res.ok) return PLANS;
-    return (await res.json()) as Plan[];
-  } catch {
-    return PLANS;
-  }
-}

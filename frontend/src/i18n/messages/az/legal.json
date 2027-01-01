@@ -3,7 +3,7 @@
   "contents": "Mündəricat",
   "privacy": {
     "title": "Məxfilik siyasəti",
-    "intro": "Bu Məxfilik siyasəti Telzyra-nın hansı məlumatları topladığını, nə üçün topladığını və sizin hansı hüquqlarınızın olduğunu izah edir. Telzyra hazırda erkən giriş mərhələsindədir: sayt fəaliyyətdədir, istifadəçi hesabları isə hələ açılmayıb. Hesablar istifadəyə verilməzdən əvvəl bu siyasəti yeniləyəcəyik.",
+    "intro": "Bu Məxfilik siyasəti Telzyra-nın hansı məlumatları topladığını, nə üçün topladığını və sizin hansı hüquqlarınızın olduğunu izah edir. Telzyra hazırda erkən giriş mərhələsindədir: sayt fəaliyyətdədir, hesab yaratmaq mümkündür. İş axını redaktoru, tətbiq qoşulmaları və ödənişlər hələ açılmayıb; onlar istifadəyə verilməzdən əvvəl bu siyasəti yeniləyəcəyik.",
     "sections": [
       {
         "h": "1. Biz kimik",
@@ -13,7 +13,7 @@
       },
       {
         "h": "2. Hazırda topladığımız məlumatlar",
-        "p": ["Hesablar hələ açılmadığı üçün yalnız aşağıdakıları emal edirik:"],
+        "p": ["Sayta daxil olduqda və ya bizə yazdıqda aşağıdakıları emal edirik:"],
         "list": [
           "Seçim cookie-ləri: TELZYRA_LOCALE seçdiyiniz dili, TELZYRA_CURRENCY isə qiymətlər üçün seçdiyiniz valyutanı yadda saxlayır. Hər ikisi 12 aya qədər saxlanılır və yalnız seçiminizi xatırlamaq üçün istifadə olunur.",
           "Texniki loglar: sayta daxil olduqda hostinq provayderimiz IP ünvanınızı, brauzer növünü, açılan səhifəni və vaxtı avtomatik qeyd edir. Bu loglardan yalnız xidmətin işləməsi və qorunması üçün istifadə edirik.",
@@ -29,10 +29,11 @@
         ]
       },
       {
-        "h": "4. Hesablar açıldıqdan sonra toplanacaq məlumatlar",
-        "p": ["Telzyra hesabı yaratdıqda aşağıdakı məlumatları emal edəcəyik:"],
+        "h": "4. Hesabınız olduqda emal etdiyimiz məlumatlar",
+        "p": ["Telzyra hesabı yaratdıqda aşağıdakı məlumatları emal edirik. İş axınları, qoşulmalar və ödənişlərlə bağlı məlumatlar yalnız həmin imkanlar istifadəyə verildikdən sonra emal olunur:"],
         "list": [
           "Hesab məlumatları: adınız, e-poçt ünvanınız və şifrəniz (yalnız heşlənmiş formada saxlanılır).",
+          "Giriş sessiyaları: zəruri cookie (tz_session) sizi 30 günə qədər sistemdə saxlayır. Təhlükəsizlik üçün hər girişin IP ünvanını və brauzer növünü qeyd edirik.",
           "İş sahəsi məlumatları: qurduğunuz iş axınları, ayarlar və dəvət etdiyiniz komanda üzvləri.",
           "Qoşulma məlumatları: qoşduğunuz tətbiqlərin giriş açarları, şifrələnmiş şəkildə saxlanılır.",
           "İcra məlumatları: iş axınlarınızın giriş və çıxış məlumatları və logları, planınızda göstərilən müddət ərzində saxlanılır.",
@@ -80,7 +81,7 @@
       {
         "h": "11. Bu siyasətdə dəyişikliklər",
         "p": [
-          "Telzyra inkişaf etdikcə, xüsusilə hesablar və ödənişlər istifadəyə verilməzdən əvvəl bu siyasəti yeniləyəcəyik. Yuxarıdakı tarix həmişə son versiyanı göstərir."
+          "Telzyra inkişaf etdikcə, xüsusilə tətbiq qoşulmaları və ödənişlər istifadəyə verilməzdən əvvəl bu siyasəti yeniləyəcəyik. Yuxarıdakı tarix həmişə son versiyanı göstərir."
         ]
       },
       {
@@ -102,7 +103,7 @@
       {
         "h": "2. Hesablar",
         "p": [
-          "Platformadan istifadə etmək üçün hesab lazım olacaq. Düzgün məlumat təqdim etməli, şifrənizi qorumalı və ən azı 16 yaşında olmalısınız. Telzyra-dan təşkilat adından istifadə edirsinizsə, həmin təşkilat adından bu Şərtləri qəbul etməyə səlahiyyətiniz olduğunu təsdiqləyirsiniz. Hesabınızdakı fəaliyyətə görə siz məsuliyyət daşıyırsınız."
+          "Platformadan istifadə etmək üçün hesab lazımdır. Düzgün məlumat təqdim etməli, şifrənizi qorumalı və ən azı 16 yaşında olmalısınız. Telzyra-dan təşkilat adından istifadə edirsinizsə, həmin təşkilat adından bu Şərtləri qəbul etməyə səlahiyyətiniz olduğunu təsdiqləyirsiniz. Hesabınızdakı fəaliyyətə görə siz məsuliyyət daşıyırsınız."
         ]
       },
       {

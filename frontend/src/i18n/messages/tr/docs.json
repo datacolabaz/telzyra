@@ -1,7 +1,7 @@
 {
   "title": "Dokümantasyon",
   "intro": "Telzyra'nın nasıl çalıştığını öğrenin: temel kavramlar, bir iş akışının nasıl çalıştığı ve hangi yapı taşlarının mevcut olduğu.",
-  "status": "Telzyra erken erişim aşamasındadır. Görsel düzenleyici ve hesaplar kullanıma açılmak üzere hazırlanıyor; bu rehber platformun nasıl çalıştığını anlatır ve yeni özellikler yayınlandıkça genişleyecektir.",
+  "status": "Telzyra erken erişim aşamasındadır. Hesaplar açık; görsel düzenleyici, iş akışlarının çalıştırılması ve bağlayıcılar ise hâlâ hazırlanıyor. Bu rehber platformun nasıl çalışacağını anlatır ve yeni özellikler yayınlandıkça genişler.",
   "contents": "Bu sayfada",
   "overview": {
     "h": "Telzyra nedir?",

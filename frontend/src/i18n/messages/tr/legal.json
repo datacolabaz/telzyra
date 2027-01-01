@@ -3,7 +3,7 @@
   "contents": "İçindekiler",
   "privacy": {
     "title": "Gizlilik Politikası",
-    "intro": "Bu Gizlilik Politikası, Telzyra'nın hangi bilgileri topladığını, bunları neden topladığını ve hangi haklara sahip olduğunuzu açıklar. Telzyra şu anda erken erişim aşamasındadır: web sitesi yayında, kullanıcı hesapları ise henüz açılmadı. Hesaplar kullanıma açılmadan önce bu politikayı güncelleyeceğiz.",
+    "intro": "Bu Gizlilik Politikası, Telzyra'nın hangi bilgileri topladığını, bunları neden topladığını ve hangi haklara sahip olduğunuzu açıklar. Telzyra şu anda erken erişim aşamasındadır: web sitesi yayında, hesap oluşturabilirsiniz. İş akışı düzenleyicisi, uygulama bağlantıları ve ödemeler henüz açılmadı; bunlar kullanıma açılmadan önce bu politikayı güncelleyeceğiz.",
     "sections": [
       {
         "h": "1. Biz kimiz",
@@ -13,7 +13,7 @@
       },
       {
         "h": "2. Şu anda topladığımız bilgiler",
-        "p": ["Hesaplar henüz açılmadığı için yalnızca aşağıdakileri işliyoruz:"],
+        "p": ["Web sitesini ziyaret ettiğinizde veya bize yazdığınızda aşağıdakileri işliyoruz:"],
         "list": [
           "Tercih çerezleri: TELZYRA_LOCALE seçtiğiniz dili, TELZYRA_CURRENCY ise fiyatlar için seçtiğiniz para birimini saklar. Her ikisi de en fazla 12 ay tutulur ve yalnızca seçiminizi hatırlamak için kullanılır.",
           "Teknik kayıtlar: Siteyi ziyaret ettiğinizde barındırma sağlayıcımız IP adresinizi, tarayıcı türünüzü, istenen sayfayı ve zamanı otomatik olarak kaydeder. Bu kayıtları yalnızca hizmeti çalıştırmak ve korumak için kullanırız.",
@@ -29,10 +29,11 @@
         ]
       },
       {
-        "h": "4. Hesaplar açıldığında toplayacağımız bilgiler",
-        "p": ["Bir Telzyra hesabı oluşturduğunuzda şunları işleyeceğiz:"],
+        "h": "4. Hesabınız olduğunda işlediğimiz bilgiler",
+        "p": ["Bir Telzyra hesabı oluşturduğunuzda aşağıdaki verileri işliyoruz. İş akışları, bağlantılar ve ödemelerle ilgili veriler yalnızca bu özellikler yayınlandıktan sonra işlenir:"],
         "list": [
           "Hesap bilgileri: adınız, e-posta adresiniz ve şifreniz (yalnızca karma (hash) olarak saklanır).",
+          "Oturum bilgileri: zorunlu bir çerez (tz_session) oturumunuzu 30 güne kadar açık tutar. Güvenlik için her girişin IP adresini ve tarayıcı türünü kaydederiz.",
           "Çalışma alanı bilgileri: oluşturduğunuz iş akışları, ayarlar ve davet ettiğiniz ekip üyeleri.",
           "Bağlantı kimlik bilgileri: bağladığınız uygulamaların erişim anahtarları, şifrelenmiş olarak saklanır.",
           "Çalıştırma verileri: iş akışı çalıştırmalarınızın girdileri, çıktıları ve kayıtları, planınızda belirtilen süre boyunca saklanır.",
@@ -80,7 +81,7 @@
       {
         "h": "11. Bu politikadaki değişiklikler",
         "p": [
-          "Telzyra geliştikçe, özellikle hesaplar ve ödemeler kullanıma açılmadan önce bu politikayı güncelleyeceğiz. En üstteki tarih her zaman en güncel sürümü gösterir."
+          "Telzyra geliştikçe, özellikle uygulama bağlantıları ve ödemeler kullanıma açılmadan önce bu politikayı güncelleyeceğiz. En üstteki tarih her zaman en güncel sürümü gösterir."
         ]
       },
       {
@@ -102,7 +103,7 @@
       {
         "h": "2. Hesaplar",
         "p": [
-          "Platformu kullanmak için bir hesabınız olması gerekecek. Doğru bilgi vermeniz, şifrenizi güvende tutmanız ve en az 16 yaşında olmanız gerekir. Telzyra'yı bir kuruluş adına kullanıyorsanız, bu Koşulları o kuruluş adına kabul etmeye yetkili olduğunuzu onaylarsınız. Hesabınızdaki işlemlerden siz sorumlusunuz."
+          "Platformu kullanmak için bir hesabınız olması gerekir. Doğru bilgi vermeniz, şifrenizi güvende tutmanız ve en az 16 yaşında olmanız gerekir. Telzyra'yı bir kuruluş adına kullanıyorsanız, bu Koşulları o kuruluş adına kabul etmeye yetkili olduğunuzu onaylarsınız. Hesabınızdaki işlemlerden siz sorumlusunuz."
         ]
       },
       {
