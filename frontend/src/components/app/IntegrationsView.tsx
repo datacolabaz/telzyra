@@ -134,10 +134,10 @@ export function IntegrationsView({ apiUrl, csrfToken, canManage, messages, dateL
                   {t("integrations.card.actions", { count: c.actions.length })} · {t("integrations.card.triggers", { count: c.triggers.length })} · {t(`integrations.auth.${c.auth.type}`)}
                 </p>
                 <div className="mt-4">
-                  {c.auth.type === "none" ? (
-                    <Badge tone="brand">{t("integrations.card.builtIn")}</Badge>
-                  ) : !c.configured ? (
+                  {!c.configured ? (
                     <Badge tone="warn">{t("integrations.card.notConfigured")}</Badge>
+                  ) : c.auth.type === "none" ? (
+                    <Badge tone="brand">{t("integrations.card.builtIn")}</Badge>
                   ) : (
                     <button type="button" disabled={!canManage} className={buttonClass("secondary")} onClick={() => setConnecting(c)}>
                       <Plug className="size-4" aria-hidden />
