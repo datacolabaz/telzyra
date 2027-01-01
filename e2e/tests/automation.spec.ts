@@ -71,7 +71,11 @@ test("condition decides which steps run", async () => {
   await expect(page.getByText("Saved", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Activate" }).click();
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
-  hook = (await page.getByTestId("trigger-card").innerHTML()).match(/https?:\/\/[^"<\s]+\/webhooks\/hook\/[^"<\s]+/)![0];
+  // The address appears once the page has reloaded the activated workflow.
+  await expect(async () => {
+    hook = (await page.getByTestId("trigger-card").innerHTML()).match(/https?:\/\/[^"<\s]+\/webhooks\/hook\/[^"<\s]+/)?.[0] ?? "";
+    expect(hook).not.toBe("");
+  }).toPass({ timeout: 10_000 });
 
   for (const amount of [900, 20]) expect((await page.request.post(hook, { data: { customer: `c${amount}`, amount } })).status()).toBeLessThan(300);
   await page.goto("/dashboard/activity");

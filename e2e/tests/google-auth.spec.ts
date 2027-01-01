@@ -38,7 +38,7 @@ test("log out, then sign in again with Google: same account", async () => {
   await page.goto("/dashboard");
   await expect(page).toHaveURL(/\/login/);
   await useGoogle("/login", BUTTON.en);
-  await expect(page).toHaveURL(/\/az\/dashboard$/); // the account's own language
+  await expect(page).toHaveURL(/localhost:3000\/dashboard$/); // the language of the login page, not the account's (az)
   await page.goto("/dashboard/settings");
   await expect(page.getByTestId("profile-card")).toContainText(newUser.email);
   await logout();

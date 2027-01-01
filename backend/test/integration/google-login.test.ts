@@ -111,6 +111,13 @@ describe("Continue with Google", () => {
     expect(JSON.stringify(await prisma.user.findMany())).not.toContain("ya29.test");
   });
 
+  it("returning user: the dashboard opens in the language of the login page, the account language stays", async () => {
+    useGoogle();
+    await signIn("en");
+    expect((await signIn("az")).headers.location).toBe("http://localhost:3000/az/dashboard");
+    expect((await prisma.user.findFirstOrThrow()).locale).toBe("en");
+  });
+
   it("returning user: signs into the same account, no duplicates", async () => {
     useGoogle();
     let s = await start();

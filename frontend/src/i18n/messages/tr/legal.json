@@ -37,6 +37,7 @@
         ],
         "list": [
           "Hesap bilgileri: adınız, e-posta adresiniz ve şifreniz (yalnızca karma (hash) olarak saklanır).",
+          "Google ile giriş: “Google ile devam et” seçeneğini kullandığınızda Google’dan adınızı, e-posta adresinizi ve Google hesabınızın kimlik numarasını alırız. Bunları yalnızca hesabınızı oluşturmak, giriş yapmanızı sağlamak ve hesabınızı korumak için saklar ve kullanırız. Google şifrenizi görmeyiz ve Google erişim anahtarlarını saklamayız. Giriş sırasında en fazla 10 dakika kalan zorunlu çerezler (tz_google_login, tz_google_link) kullanılır.",
           "Oturum bilgileri: zorunlu bir çerez (tz_session) oturumunuzu 30 güne kadar açık tutar. Güvenlik için her girişin IP adresini ve tarayıcı türünü kaydederiz.",
           "Çalışma alanı verileri: kurduğunuz iş akışları, bunların veri deposuna kaydettiği kayıtlar, ayarlar, üyelerin ve davet ettiğiniz kişilerin adı ve e-posta adresi.",
           "Bağlantı kimlik bilgileri: bağladığınız uygulamaların erişim anahtarları, şifrelenmiş olarak saklanır.",

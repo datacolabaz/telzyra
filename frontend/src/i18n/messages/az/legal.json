@@ -37,6 +37,7 @@
         ],
         "list": [
           "Hesab məlumatları: adınız, e-poçt ünvanınız və şifrəniz (yalnız heşlənmiş formada saxlanılır).",
+          "Google ilə giriş: “Google ilə davam et” seçdikdə Google-dan adınızı, e-poçt ünvanınızı və Google hesabınızın identifikatorunu alırıq. Onları yalnız hesabınızı yaratmaq, sizi sistemə daxil etmək və hesabınızı qorumaq üçün saxlayırıq və istifadə edirik. Google şifrənizi görmürük və Google-un giriş açarlarını saxlamırıq. Giriş zamanı 10 dəqiqəyə qədər qalan zəruri cookie-lərdən (tz_google_login, tz_google_link) istifadə olunur.",
           "Giriş sessiyaları: zəruri cookie (tz_session) sizi 30 günə qədər sistemdə saxlayır. Təhlükəsizlik üçün hər girişin IP ünvanını və brauzer növünü qeyd edirik.",
           "İş sahəsi məlumatları: qurduğunuz iş axınları, onların məlumat anbarında saxladığı qeydlər, parametrlər, üzvlərin və dəvət etdiyiniz şəxslərin adı və e-poçt ünvanı.",
           "Qoşulma məlumatları: qoşduğunuz tətbiqlərin giriş açarları, şifrələnmiş şəkildə saxlanılır.",

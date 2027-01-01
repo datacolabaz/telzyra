@@ -151,7 +151,7 @@ export function authRouter(deps: { db: Db; sessions: SessionService; audit: Audi
       const { token } = await sessions.create({ userId: user.id, workspaceId: workspace.id, ip: req.ip, userAgent: req.get("user-agent") });
       sessions.setCookie(res, token);
       await audit.record({ action: created ? "auth.registered" : "auth.login.success", actorUserId: user.id, workspaceId: workspace.id, metadata: { method: "google" } }, req);
-      res.redirect(303, appUrl(localized(toLocale(user.locale), "/dashboard")));
+      res.redirect(303, appUrl(localized(flow.locale, "/dashboard")));
     } catch (err) {
       const code = err instanceof GoogleLoginError ? err.code : "exchange_failed";
       if (err instanceof GoogleLoginError) flow = err.flow ?? flow;
