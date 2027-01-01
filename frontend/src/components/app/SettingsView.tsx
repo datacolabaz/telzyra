@@ -63,6 +63,7 @@ export function SettingsView(props: Props) {
     <div className="grid items-start gap-6 lg:grid-cols-2">
       <div className="space-y-6">
         <Profile {...props} account={account} reload={reload} />
+        {account.emailEnabled && account.hasPassword && <EmailAddress {...props} account={account} />}
         <Password {...props} account={account} reload={reload} />
         {(providers.google || account.googleEmail) && <Google {...props} account={account} reload={reload} />}
         <Sessions {...props} sessions={sessions} reload={reload} />
@@ -118,6 +119,37 @@ function Profile({ account, reload, languages, ...app }: Props & { account: Acco
           {t("settings.emailNotifications")}
         </label>
         <button className={buttonClass()} disabled={!!busy}>{t("common.save")}</button>
+        <Note note={note} />
+      </form>
+    </Card>
+  );
+}
+
+/** The new address is used only after its confirmation link was opened. */
+function EmailAddress({ account, ...app }: Props & { account: Account }) {
+  const { t, api, busy, note, run } = useApp(app);
+  return (
+    <Card testId="email-card">
+      <Title>{t("settings.changeEmail")}</Title>
+      <form
+        className="mt-4 space-y-4"
+        onSubmit={(e) => {
+          const form = e.currentTarget;
+          const v = values(e);
+          void run("email", async () => {
+            await api.send("POST", "/account/email", v);
+            form.reset();
+            return t("settings.emailSent", { email: v.email! });
+          });
+        }}
+      >
+        <Labeled label={t("settings.newEmail")}>
+          <input name="email" type="email" autoComplete="email" required maxLength={254} placeholder={account.email} className={inputClass} />
+        </Labeled>
+        <Labeled label={t("settings.confirmPassword")}>
+          <input name="password" type="password" autoComplete="current-password" required maxLength={200} className={inputClass} />
+        </Labeled>
+        <button className={buttonClass()} disabled={!!busy}>{t("settings.sendLink")}</button>
         <Note note={note} />
       </form>
     </Card>
@@ -233,7 +265,9 @@ function Sessions({ sessions, reload, ...app }: Props & { sessions: SessionRow[]
               <span className="font-medium text-ink-900">{device(s.userAgent) || t("settings.unknownDevice")}</span>
               <span className="mt-0.5 block text-xs text-ink-500">{[s.ip, formatDate(s.lastSeenAt, app.dateLocale, "dateTime")].filter(Boolean).join(" · ")}</span>
             </span>
-            {s.current && <Badge tone="go">{t("settings.thisDevice")}</Badge>}
+            {s.current ? <Badge tone="go">{t("settings.thisDevice")}</Badge> : (
+              <button type="button" disabled={!!busy} className={buttonClass("ghost")} onClick={() => void run("revoke", async () => { await api.send("DELETE", `/account/sessions/${s.id}`); reload(); })}>{t("settings.logoutDevice")}</button>
+            )}
           </li>
         ))}
       </ul>

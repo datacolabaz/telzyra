@@ -21,7 +21,7 @@ export function NotificationsView({ hrefs, ...app }: AppProps & { hrefs: { workf
   const [load] = useState(() => () => api.get<{ items: Item[]; unread: number }>("/notifications"));
   const { data, error, reload } = useLoad(load);
   if (!data) return error ? <Note note={{ ok: false, text: errorText(error) }} /> : <Loading />;
-  const link = (i: Item) => (i.type === "workflow.failed" ? `${hrefs.workflows}?id=${i.data.workflowId}` : i.type.startsWith("connection") ? hrefs.integrations : i.type.startsWith("member") ? hrefs.settings : hrefs.billing);
+  const link = (i: Item) => (i.type === "workflow.failed" || i.type === "trigger.failed" ? `${hrefs.workflows}?id=${i.data.workflowId}` : i.type.startsWith("connection") ? hrefs.integrations : i.type.startsWith("member") ? hrefs.settings : hrefs.billing);
   return (
     <Card>
       {data.unread > 0 && (

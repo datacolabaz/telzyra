@@ -4,7 +4,7 @@ import type { Mailer } from "../email/mailer.js";
 import { Prisma } from "../generated/prisma/client.js";
 import { logger } from "../lib/logger.js";
 
-export type NotificationType = "workflow.failed" | "usage.warning" | "usage.limit" | "connection.expired" | "billing.past_due" | "billing.updated" | "member.joined";
+export type NotificationType = "workflow.failed" | "trigger.failed" | "usage.warning" | "usage.limit" | "connection.expired" | "billing.past_due" | "billing.updated" | "member.joined";
 
 const DAY = 86_400_000;
 

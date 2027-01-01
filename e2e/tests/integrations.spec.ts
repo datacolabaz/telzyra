@@ -34,7 +34,7 @@ test("marketplace lists connectors from the API with configuration state", async
     await expect(page.getByTestId(`connector-${id}`)).toBeVisible();
   }
   await expect(page.getByTestId("connector-google-sheets").getByRole("button", { name: "Connect" })).toBeEnabled();
-  await expect(page.getByTestId("connector-slack")).toContainText("Not configured on this server");
+  await expect(page.getByTestId("connector-shopify")).toContainText("Not configured on this server");
   await expect(page.getByTestId("connector-http")).toContainText("Built in");
   await page.getByPlaceholder("Search apps").fill("tele");
   await expect(page.getByTestId("connector-telegram")).toBeVisible();

@@ -21,6 +21,7 @@ import { BillingService } from "./billing/paddle.js";
 import { AccountService } from "./account/account.service.js";
 import { WorkspaceService } from "./account/workspace.service.js";
 import { AnalyticsService } from "./workflows/analytics.js";
+import { DataService } from "./workflows/data.service.js";
 import { RetentionService } from "./maintenance/retention.js";
 import type { PgCircuitBreaker } from "./integrations/core/shared-breaker.js";
 import { WorkflowService } from "./workflows/workflow.service.js";
@@ -45,19 +46,20 @@ export function createServices(db: Db, cipher: CredentialCipher, queue: JobQueue
   const hooks = new WorkflowHookService(db, cipher, engine);
   const metaDeletion = new MetaDataDeletionService(db, audit);
   const workflows = new WorkflowService(db, cipher, runtime, engine, audit, webhookBaseUrl(), plans, hooks);
-  const poller = new TriggerPoller(db, runtime, engine, queue);
+  const poller = new TriggerPoller(db, runtime, engine, queue, notifications);
   const webhooks = new WebhookService(db, cipher, queue, engine, audit);
   const retention = new RetentionService(db, { executionDays: env.EXECUTION_RETENTION_DAYS, webhookEventDays: env.WEBHOOK_EVENT_RETENTION_DAYS });
   const schedules = new ScheduleService(db, engine);
   const billing = new BillingService(db, audit, notifications, opts.billing);
   const account = new AccountService(db, mailer, audit, connections, billing);
   const workspaces = new WorkspaceService(db, mailer, audit, plans, notifications);
+  const data = new DataService(db, audit);
   const analytics = new AnalyticsService(db, plans);
   const scheduler = new BackgroundScheduler({
     everyMinute: [() => schedules.tick(), () => poller.tick()],
     everyHour: [() => oauth.purgeExpired(), () => retention.run(), async () => opts.breaker?.prune(), () => engine.recover()],
   });
-  return { mailer, notifications, plans, schedules, billing, account, workspaces, analytics, scheduler, db, audit, credentials, runtime, oauth, connections, engine, workflows, hooks, metaDeletion, poller, webhooks, retention, breaker: opts.breaker, queue };
+  return { mailer, notifications, plans, schedules, billing, account, workspaces, data, analytics, scheduler, db, audit, credentials, runtime, oauth, connections, engine, workflows, hooks, metaDeletion, poller, webhooks, retention, breaker: opts.breaker, queue };
 }
 
 /** Job handlers for the queue workers. */

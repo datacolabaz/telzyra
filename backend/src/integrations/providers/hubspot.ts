@@ -46,6 +46,7 @@ export const hubspot: ConnectorDefinition = {
   description: "Create and update contacts and deals in HubSpot CRM.",
   category: "crm",
   auth: { type: "oauth2", provider: "hubspot", scopes: ["oauth", "crm.objects.contacts.read", "crm.objects.contacts.write", "crm.objects.deals.read", "crm.objects.deals.write"] },
+  tokenAuth: { label: "Private app token", hint: "Create a private app in HubSpot with read and write access to contacts and deals, and paste its access token." },
   requiredEnv: ["HUBSPOT_CLIENT_ID", "HUBSPOT_CLIENT_SECRET"],
   rateLimit: { note: "Public apps: 110 requests per 10 seconds per account; 429 with Retry-After is retried." },
 
@@ -56,6 +57,15 @@ export const hubspot: ConnectorDefinition = {
   },
 
   async test(ctx) {
+    if (!ctx.credentials.refreshToken) {
+      // Private app token: prove that it can read contacts; the account number is only used for display.
+      await ctx.http.request({ url: `${API}/crm/v3/objects/contacts?limit=1`, headers: headers(ctx) });
+      const portalId = await ctx.http
+        .request<{ portalId?: number }>({ url: `${API}/account-info/v3/details`, headers: headers(ctx) })
+        .then((d) => d.data.portalId)
+        .catch(() => undefined);
+      return { accountId: portalId ? String(portalId) : undefined, accountName: portalId ? `HubSpot ${portalId}` : "HubSpot" };
+    }
     const r = await ctx.http.request<{ hub_id: number; hub_domain?: string }>({ url: `${API}/oauth/v1/access-tokens/${encodeURIComponent(String(ctx.credentials.accessToken))}` });
     return { accountId: String(r.data.hub_id), accountName: r.data.hub_domain ?? `HubSpot ${r.data.hub_id}` };
   },

@@ -48,10 +48,19 @@ export class BillingService {
     private readonly audit: AuditService,
     private readonly notifications: NotificationService,
     private readonly cfg = { apiKey: env.PADDLE_API_KEY, webhookSecret: env.PADDLE_WEBHOOK_SECRET, prices: env.PADDLE_PRICES },
+    /** Set = only these accounts may check out (sandbox on the production server). */
+    private readonly testers = env.NODE_ENV === "production" && env.PADDLE_ENV === "sandbox" ? env.BILLING_TEST_EMAILS : null,
   ) {}
 
   get enabled() {
     return !!this.cfg.apiKey && !!this.cfg.webhookSecret;
+  }
+
+  /** Whether this user can start a checkout here. Test accounts need a confirmed address. */
+  private async openFor(userId: string) {
+    if (!this.enabled || !this.testers) return this.enabled;
+    const u = await this.db.user.findUnique({ where: { id: userId }, select: { email: true, emailVerifiedAt: true } });
+    return !!u?.emailVerifiedAt && this.testers.includes(u.email);
   }
 
   private priceId(plan: string, interval: string) {
@@ -91,13 +100,14 @@ export class BillingService {
     return json.data;
   }
 
-  async status(workspaceId: string) {
-    const [w, b] = await Promise.all([
+  async status(workspaceId: string, userId: string) {
+    const [w, b, enabled] = await Promise.all([
       this.db.workspace.findUniqueOrThrow({ where: { id: workspaceId }, select: { plan: true } }),
       this.db.billingAccount.findUnique({ where: { workspaceId } }),
+      this.openFor(userId),
     ]);
     return {
-      enabled: this.enabled,
+      enabled,
       sandbox: env.PADDLE_ENV !== "production",
       plan: planOf(w.plan).id,
       subscription: b && { status: b.status, plan: b.plan, interval: b.interval, currency: b.currency, currentPeriodEnd: b.currentPeriodEnd, cancelAtPeriodEnd: b.cancelAtPeriodEnd },
@@ -106,7 +116,7 @@ export class BillingService {
 
   /** Starts a checkout, or switches the plan of a running subscription (Paddle prorates the price). */
   async checkout(ctx: AuthContext, plan: unknown, interval: unknown, req?: Request): Promise<{ url?: string; changed?: boolean }> {
-    if (!this.enabled) throw new AppError(503, "billing.not_configured");
+    if (!(await this.openFor(ctx.userId))) throw new AppError(503, "billing.not_configured");
     const price = this.priceId(String(plan), String(interval));
     if (!price) throw new AppError(400, "billing.unknown_plan");
     const current = await this.db.billingAccount.findUnique({ where: { workspaceId: ctx.workspaceId } });

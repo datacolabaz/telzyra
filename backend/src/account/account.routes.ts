@@ -28,13 +28,15 @@ export function accountRouter(s: Services, sessions: SessionService, rateLimitMa
   r.post("/auth/verify-email", limiter("verify", 30), h(async (req, res) => { await s.account.verifyEmail(req.body?.token, req); done(res); }));
 
   // ── Account ────────────────────────────────────────────────────────────────
-  r.use(["/account", "/workspace", "/invitations", "/notifications", "/analytics", "/billing"], requireAuth, (_req, res, next) => { res.set("Cache-Control", "no-store"); next(); });
+  r.use(["/account", "/workspace", "/invitations", "/notifications", "/analytics", "/billing", "/data"], requireAuth, (_req, res, next) => { res.set("Cache-Control", "no-store"); next(); });
   r.get("/account", h(async (req, res) => res.json(await s.account.get(req.auth!))));
   r.patch("/account", h(async (req, res) => res.json(await s.account.update(req.auth!, req.body, req))));
   r.post("/account/password", limiter("password"), h(async (req, res) => { await s.account.changePassword(req.auth!, req.body, req); done(res); }));
+  r.post("/account/email", limiter("email-change"), h(async (req, res) => { await s.account.requestEmailChange(req.auth!, req.body, req); done(res); }));
   r.post("/account/verify-email", limiter("resend", 5), h(async (req, res) => { await s.account.resendVerification(req.auth!); done(res); }));
   r.get("/account/sessions", h(async (req, res) => res.json(await s.account.sessions(req.auth!))));
   r.post("/account/sessions/revoke-others", h(async (req, res) => { await s.account.revokeOtherSessions(req.auth!, req); done(res); }));
+  r.delete("/account/sessions/:id", h(async (req, res) => { await s.account.revokeSession(req.auth!, id(req), req); done(res); }));
   r.post("/account/delete", limiter("delete"), h(async (req, res) => { await s.account.remove(req.auth!, req.body, req); sessions.clearCookie(res); done(res); }));
 
   // ── Workspace and team ─────────────────────────────────────────────────────
@@ -54,10 +56,18 @@ export function accountRouter(s: Services, sessions: SessionService, rateLimitMa
   r.post("/notifications/read", h(async (req, res) => { await s.notifications.markRead(req.auth!.userId, req.auth!.workspaceId); done(res); }));
   r.get("/analytics", h(async (req, res) => res.json(await s.analytics.summary(req.auth!.workspaceId, Number(q(req.query.days) ?? 30)))));
 
+  // ── Data store (records written by workflows) ──────────────────────────────
+  r.get("/data", h(async (req, res) => res.json(await s.data.list(req.auth!, { collection: q(req.query.collection), search: q(req.query.search), page: Number(q(req.query.page) ?? 1) }))));
+  r.get("/data/export", h(async (req, res) => {
+    res.set({ "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="telzyra-data.csv"' });
+    res.send(await s.data.csv(req.auth!, q(req.query.collection)));
+  }));
+  r.delete("/data/:id", h(async (req, res) => { await s.data.remove(req.auth!, id(req)); done(res); }));
+
   // ── Billing ────────────────────────────────────────────────────────────────
   r.get("/billing", h(async (req, res) => {
     const { workspaceId } = req.auth!;
-    const [status, plan, usage] = await Promise.all([s.billing.status(workspaceId), s.plans.plan(workspaceId), s.plans.usage(workspaceId)]);
+    const [status, plan, usage] = await Promise.all([s.billing.status(workspaceId, req.auth!.userId), s.plans.plan(workspaceId), s.plans.usage(workspaceId)]);
     res.json({ ...status, limits: plan.limits, usage });
   }));
   r.post("/billing/checkout", owner, h(async (req, res) => res.json(await s.billing.checkout(req.auth!, req.body?.plan, req.body?.interval, req))));

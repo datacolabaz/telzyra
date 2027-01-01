@@ -35,7 +35,8 @@
     "activity": "Etkinlik",
     "billing": "Plan ve ödeme",
     "settings": "Ayarlar",
-    "notifications": "Bildirimler"
+    "notifications": "Bildirimler",
+    "data": "Veriler"
   },
   "integrations": {
     "title": "Entegrasyonlar",
@@ -154,7 +155,10 @@
     },
     "hints": {
       "telegram": "@BotFather ile bir bot oluşturun ve token'ını yapıştırın.",
-      "stripe": "Stripe panelinde (Developers → API keys) yalnızca gereken izinlerle kısıtlı bir anahtar oluşturun."
+      "stripe": "Stripe panelinde (Developers → API keys) yalnızca gereken izinlerle kısıtlı bir anahtar oluşturun.",
+      "notion": "Notion geliştirici portalında dahili (internal) bir bağlantı oluşturun ve API tokenini yapıştırın. Ardından gereken sayfaları bu bağlantıyla paylaşın.",
+      "slack": "chat:write, channels:read, channels:history ve im:write bot izinleriyle bir Slack uygulaması oluşturun, çalışma alanınıza kurun ve xoxb- ile başlayan tokeni yapıştırın.",
+      "hubspot": "HubSpot’ta kişileri ve anlaşmaları okuma ve yazma izni olan özel bir uygulama (private app) oluşturun ve erişim tokenini yapıştırın."
     }
   },
   "workflows": {
@@ -171,7 +175,8 @@
     },
     "list": {
       "steps": "{count} adım",
-      "open": "Aç"
+      "open": "Aç",
+      "problem": "Tetikleyici sorunu"
     },
     "builder": {
       "trigger": "Tetikleyici",
@@ -217,7 +222,11 @@
       "moveUp": "Yukarı",
       "moveDown": "Aşağı",
       "viewPlans": "Planları gör",
-      "ownWebhookNote": "Bu iş akışının URL’sine POST veya PUT isteği geldiğinde başlar. JSON, form ve metin verileri desteklenir."
+      "ownWebhookNote": "Bu iş akışının URL’sine POST veya PUT isteği geldiğinde başlar. JSON, form ve metin verileri desteklenir.",
+      "duplicate": "Kopyasını oluştur",
+      "insertData": "Veri ekle…",
+      "nextRun": "Sonraki çalışma: {date}",
+      "triggerProblem": "Telzyra yeni olayları denetleyemedi: {reason} Bu düzelene kadar hiçbir çalışma başlamaz."
     },
     "runs": {
       "title": "Çalıştırmalar",
@@ -246,7 +255,8 @@
       "workflow.invalid": "İş akışında sorunlar var: {issues}",
       "workflow.trigger_registration_failed": "Uygulama tetikleyici kaydını kabul etmedi.",
       "invalidJson": "{field} alanında geçersiz JSON.",
-      "workflow.trigger_in_use": "Bu botun mesajlarını zaten başka bir etkin iş akışı kullanıyor. Önce onu duraklatın (yerel yoklama modunda bot başına bir tane)."
+      "workflow.trigger_in_use": "Bu botun mesajlarını zaten başka bir etkin iş akışı kullanıyor. Önce onu duraklatın (yerel yoklama modunda bot başına bir tane).",
+      "workflow.trigger_needs_oauth": "Bu tetikleyici uygulamanın kendi girişini gerektirir ve token ile çalışmaz. Başka bir tetikleyici seçin."
     },
     "fields": {
       "frequency": "Tekrar",
@@ -312,7 +322,8 @@
       "email.send_to_team": "Ekibe e-posta gönder",
       "webhook": "Webhook",
       "webhook.catch_hook": "Veri geldiğinde"
-    }
+    },
+    "copyName": "{name} (kopya)"
   },
   "common": {
     "save": "Kaydet",
@@ -355,7 +366,9 @@
     "google_unavailable": "Google ile giriş şu anda kullanılamıyor.",
     "google_no_workspace": "Hesabınızın çalışma alanı yok. Lütfen destekle iletişime geçin.",
     "google_account_conflict": "Bu Google hesabı, bu e-posta adresine sahip hesaba bağlanamıyor. Önceki yönteminizle giriş yapın veya “Şifremi unuttum”u kullanın.",
-    "google_already_linked": "Bu Google hesabı zaten başka bir Telzyra hesabına bağlı."
+    "google_already_linked": "Bu Google hesabı zaten başka bir Telzyra hesabına bağlı.",
+    "account.same_email": "Bu zaten sizin adresiniz.",
+    "account.current_session": "Bu cihaz için “Çıkış” düğmesini kullanın."
   },
   "settings": {
     "title": "Ayarlar",
@@ -403,7 +416,12 @@
     "googleConnect": "Google hesabını bağla",
     "googleDisconnect": "Google bağlantısını kes",
     "googleConnected": "Google hesabı bağlandı.",
-    "googleDisconnected": "Google bağlantısı kesildi. Diğer cihazlardan çıkış yapıldı."
+    "googleDisconnected": "Google bağlantısı kesildi. Diğer cihazlardan çıkış yapıldı.",
+    "changeEmail": "E-posta adresini değiştir",
+    "newEmail": "Yeni e-posta adresi",
+    "sendLink": "Onay bağlantısı gönder",
+    "emailSent": "{email} kullanılabiliyorsa oraya bir bağlantı gönderildi. Siz açana kadar mevcut adresiniz geçerli kalır.",
+    "logoutDevice": "Çıkış yap"
   },
   "notifications": {
     "title": "Bildirimler",
@@ -417,7 +435,8 @@
       "connection.expired": "{name} yeniden bağlanmalı.",
       "billing.past_due": "Son ödeme başarısız oldu. Ödeme yönteminizi güncelleyin.",
       "billing.updated": "Planınız artık: {plan}.",
-      "member.joined": "{name} çalışma alanına katıldı."
+      "member.joined": "{name} çalışma alanına katıldı.",
+      "trigger.failed": "“{workflow}” iş akışı {app} uygulamasında yeni olayları denetleyemiyor ({code})."
     }
   },
   "activity": {
@@ -499,5 +518,19 @@
     "conditionalLogic": "koşullar ve filtreler",
     "aiSteps": "yapay zekâ adımları",
     "webhooks": "webhook’lar"
+  },
+  "data": {
+    "title": "Veriler",
+    "subtitle": "İş akışlarınızın Veri deposu adımıyla kaydettiği kayıtlar.",
+    "empty": "Henüz kayıt yok. Bir iş akışına Veri deposunun kayıt ekleme adımını ekleyin.",
+    "noMatch": "Eşleşen kayıt yok.",
+    "collection": "Koleksiyon",
+    "all": "Tüm koleksiyonlar",
+    "search": "Anahtara göre ara",
+    "export": "CSV indir",
+    "delete": "Sil",
+    "confirmDelete": "“{key}” kaydı silinsin mi?",
+    "previous": "Önceki",
+    "next": "Sonraki"
   }
 }

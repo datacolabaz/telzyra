@@ -194,10 +194,11 @@ export const telegram: ConnectorDefinition = {
         const r = await pollUpdates(ctx, cursor);
         return { events: r.updates.flatMap(updateEvents).filter((e) => e.trigger === "new_message"), cursor: r.cursor };
       },
-      config: z.object({ chat_id: chatId.optional(), text_contains: z.string().max(200).optional() }),
+      config: z.object({ chat_id: chatId.optional(), text_contains: z.string().max(200).optional(), ignore_commands: z.boolean().optional().describe("/start, /help…") }),
       matches(event, config) {
         const d = event.data as ReturnType<typeof messageData>;
         if (config.chat_id !== undefined && String(d.chat.id) !== String(config.chat_id)) return false;
+        if (config.ignore_commands && d.text.startsWith("/")) return false;
         if (config.text_contains && !d.text.toLowerCase().includes(config.text_contains.toLowerCase())) return false;
         return true;
       },

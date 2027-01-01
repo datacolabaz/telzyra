@@ -79,7 +79,7 @@ export function integrationsRouter(s: Services) {
   r.get("/workflows", h(async (req, res) => res.json(await s.workflows.list(req.auth!))));
   r.post("/workflows", h(async (req, res) => res.status(201).json(await s.workflows.create(req.auth!, req.body ?? {}, req))));
   r.post("/workflows/test-step", h(async (req, res) => res.json(await s.workflows.testStep(req.auth!, req.body ?? {}, req))));
-  r.get("/workflows/:id", h(async (req, res) => res.json(await s.workflows.get(req.auth!, String(req.params.id)))));
+  r.get("/workflows/:id", h(async (req, res) => res.json(await s.workflows.detail(req.auth!, String(req.params.id)))));
   r.patch("/workflows/:id", h(async (req, res) => res.json(await s.workflows.update(req.auth!, String(req.params.id), req.body ?? {}))));
   r.delete("/workflows/:id", h(async (req, res) => {
     await s.workflows.remove(req.auth!, String(req.params.id));

@@ -40,13 +40,15 @@ function schemaOf(schema: z.ZodType) {
 
 /** Public, secret-free description of a connector for the UI and workflow builder. */
 export function describeConnector(def: ConnectorDefinition) {
+  const oauthReady = isConfigured(def);
+  const byToken = !oauthReady && !!def.tokenAuth;
   return {
     id: def.id,
     name: def.name,
     description: def.description,
     category: def.category,
-    auth: def.auth.type === "oauth2" ? { type: "oauth2", scopes: def.auth.scopes } : def.auth,
-    configured: isConfigured(def),
+    auth: byToken ? { type: "api_key", ...def.tokenAuth } : def.auth.type === "oauth2" ? { type: "oauth2", scopes: def.auth.scopes } : def.auth,
+    configured: oauthReady || byToken,
     rateLimit: def.rateLimit,
     actions: Object.values(def.actions).map((a) => ({
       key: a.key,
@@ -54,7 +56,7 @@ export function describeConnector(def: ConnectorDefinition) {
       description: a.description,
       inputSchema: schemaOf(a.input),
     })),
-    triggers: Object.values(def.triggers).map((t) => ({
+    triggers: Object.values(def.triggers).filter((t) => !(byToken && t.mode === "webhook" && def.webhook?.routing === "app")).map((t) => ({
       key: t.key,
       name: t.name,
       description: t.description,

@@ -46,7 +46,11 @@ marked 🔒: generate or paste them directly in Railway and never send them in c
 | `ANTHROPIC_API_KEY` 🔒, `AI_MODEL` | platform.claude.com → API keys; model default `claude-opus-5-6` | AI steps. Set a monthly spend limit there |
 | `PADDLE_ENV` | `sandbox` (default) or `production` | Real payments only with `production` |
 | `PADDLE_API_KEY` 🔒, `PADDLE_WEBHOOK_SECRET` 🔒 | Paddle → Developer tools | Webhook `https://api.telzyra.com/webhooks/paddle`, events `subscription.*` |
+| `BILLING_TEST_EMAILS` | Comma-separated addresses of Telzyra accounts | Only with `PADDLE_ENV=sandbox`: these confirmed accounts can use the test checkout on the production server; for everyone else payments stay closed. Empty = nobody |
 | `PADDLE_PRICES` | JSON: `{"starter":{"month":"pri_…","year":"pri_…"},"pro":{…},"business":{…}}` | Price ids from Paddle → Catalog |
+
+Notion, Slack and HubSpot also work without server variables: customers paste the token of their own integration or app.
+App-level event triggers (Slack messages, HubSpot changes, Notion webhooks) appear once the OAuth variables above are set.
 
 Telegram and Stripe need no server variables (bot token / API key are entered per connection in the UI and
 stored encrypted).

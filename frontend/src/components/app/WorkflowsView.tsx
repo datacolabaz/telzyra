@@ -1,12 +1,13 @@
 "use client";
 
 import { formatDate } from "@/i18n/format";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowUp, CheckCircle2, ChevronDown, Copy, Loader2, Pause, Play, Plus, RefreshCw, Save, Trash2, Webhook, Clock, XCircle, FlaskConical } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowDown, ArrowLeft, ArrowUp, CheckCircle2, ChevronDown, Copy, CopyPlus, Loader2, Pause, Play, Plus, RefreshCw, Save, Trash2, Webhook, Clock, XCircle, FlaskConical } from "lucide-react";
 import { Badge, buttonClass, Card } from "@/components/ui/primitives";
 import { createTranslator } from "@/i18n/translator";
 import type { Messages } from "@/i18n/messages";
 import { WORKFLOW_TEMPLATES, type WorkflowTemplate } from "@/config/workflow-templates";
+import { dataPaths, type DataPath } from "@/lib/template-paths";
 import { ApiError, createApi, type ConnectionInfo, type ConnectorInfo, type JsonSchema } from "@/lib/api/client";
 
 type T = ReturnType<typeof createTranslator<Messages["app"]>>;
@@ -30,12 +31,16 @@ interface WorkflowSummary {
   steps: number;
   trigger: Definition["trigger"];
   updatedAt: string;
+  /** Error code of the last check for new events, while the workflow is active. */
+  triggerError: string | null;
 }
 interface Workflow {
   id: string;
   name: string;
   status: WorkflowSummary["status"];
   definition: Definition;
+  triggerError?: string | null;
+  nextRunAt?: string | null;
 }
 interface StepRecord {
   stepId: string;
@@ -150,6 +155,7 @@ export function WorkflowsView({ apiUrl, csrfToken, messages, dateLocale, integra
         dateLocale={dateLocale}
         integrationsHref={integrationsHref}
         errorText={errorText}
+        onOpen={(id) => open(id)}
         onBack={() => {
           setOpenId(null);
           syncUrl(null);
@@ -194,6 +200,7 @@ export function WorkflowsView({ apiUrl, csrfToken, messages, dateLocale, integra
                     <div className="flex items-center gap-2">
                       <h3 className="text-sm font-semibold text-ink-950">{w.name}</h3>
                       <Badge tone={STATUS_TONE[w.status]}>{t(`workflows.status.${w.status}`)}</Badge>
+                      {w.triggerError && <Badge tone="warn">{t("workflows.list.problem")}</Badge>}
                     </div>
                     <p className="mt-1 text-xs text-ink-500">
                       {nameOf(w.trigger.connector)} → {t("workflows.list.steps", { count: w.steps })}
@@ -242,6 +249,7 @@ function Builder({
   integrationsHref,
   errorText,
   onBack,
+  onOpen,
   onCreated,
 }: {
   id: string | null;
@@ -255,6 +263,7 @@ function Builder({
   integrationsHref: string;
   errorText: (err: unknown) => string;
   onBack: () => void;
+  onOpen: (id: string) => void;
   onCreated: (id: string) => void;
 }) {
   const [id, setId] = useState(initialId);
@@ -276,6 +285,14 @@ function Builder({
   const [message, setMessage] = useState<{ tone: "go" | "warn"; text: string; plan?: boolean } | null>(null);
   const [stepTests, setStepTests] = useState<Record<number, { ok: boolean; output?: unknown; error?: { code: string; message: string } }>>({});
   const [loading, setLoading] = useState(!!id);
+  const [triggerState, setTriggerState] = useState<{ error: string | null; next: string | null }>({ error: null, next: null });
+
+  /** Status, next planned run and the last problem of the trigger. */
+  const refreshTrigger = useCallback(async (workflowId: string) => {
+    const w = await api.get<Workflow>(`/workflows/${workflowId}`);
+    setStatus(w.status);
+    setTriggerState({ error: w.triggerError ?? null, next: w.nextRunAt ?? null });
+  }, [api]);
 
   const loadRuns = useCallback(async () => {
     if (id) setRuns(await api.get<Execution[]>(`/workflows/${id}/executions`));
@@ -290,6 +307,7 @@ function Builder({
         setName(w.name);
         setStatus(w.status);
         setDef(w.definition);
+        setTriggerState({ error: w.triggerError ?? null, next: w.nextRunAt ?? null });
         setSaved(JSON.stringify([w.name, w.definition]));
         setRuns(await api.get<Execution[]>(`/workflows/${initialId}/executions`));
       } catch (err) {
@@ -317,7 +335,8 @@ function Builder({
       const body = { name: name.trim() || t("workflows.untitled"), definition: def };
       if (id) {
         const w = await api.send<Workflow>("PATCH", `/workflows/${id}`, body);
-        setStatus(w.status);
+        if (w.status === "ACTIVE") await refreshTrigger(id);
+        else setStatus(w.status);
       } else {
         const w = await api.send<Workflow>("POST", "/workflows", body);
         setId(w.id);
@@ -337,6 +356,21 @@ function Builder({
   const appsWithTriggers = connectors.filter((c) => c.triggers.length > 0);
 
   if (loading) return <Loader2 className="size-4 animate-spin text-ink-400" aria-label="…" />;
+
+  const reasonText = (code: string) => {
+    const key = `integrations.errors.${code}`;
+    const text = t(key as never);
+    return text === `app.${key}` ? code : text;
+  };
+  /** Data a step can use: the trigger and the steps above it, from tests, real runs or the sample. */
+  const latest = runs.find((r) => r.source !== "test") ?? runs[0];
+  const sourcesFor = (index: number): DataSource[] => [
+    { label: t("workflows.builder.trigger"), paths: dataPaths("trigger", latest?.triggerData ?? trigger?.sample ?? {}) },
+    ...def.steps.slice(0, index).map((s, j) => {
+      const output = stepTests[j]?.ok ? stepTests[j]!.output : runs.flatMap((r) => r.steps).find((r) => r.stepId === s.id && r.status === "succeeded")?.output;
+      return { label: s.id, paths: output === undefined ? [] : dataPaths(`steps.${s.id}`, output) };
+    }),
+  ].filter((s) => s.paths.length > 0);
 
   /** Pre-selects the connection when the app has exactly one. */
   const onlyConnection = (provider: string) => {
@@ -390,19 +424,26 @@ function Builder({
                 {t("workflows.builder.run")}
               </button>
               {status === "ACTIVE" ? (
-                <button type="button" disabled={!!busy} className={buttonClass("secondary")} onClick={() => withBusy("pause", async () => setStatus((await api.send<Workflow>("POST", `/workflows/${id}/pause`)).status))}>
+                <button type="button" disabled={!!busy} className={buttonClass("secondary")} onClick={() => withBusy("pause", async () => { await api.send("POST", `/workflows/${id}/pause`); await refreshTrigger(id); })}>
                   <Pause className="size-4" aria-hidden />
                   {t("workflows.builder.pause")}
                 </button>
               ) : (
                 <button type="button" disabled={!!busy} className={buttonClass("primary")} onClick={() => withBusy("activate", async () => {
                   await persist();
-                  setStatus((await api.send<Workflow>("POST", `/workflows/${id}/activate`)).status);
+                  await api.send("POST", `/workflows/${id}/activate`);
+                  await refreshTrigger(id);
                 })}>
                   {busy === "activate" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Play className="size-4" aria-hidden />}
                   {t("workflows.builder.activate")}
                 </button>
               )}
+              <button type="button" disabled={!!busy} className={buttonClass("ghost")} aria-label={t("workflows.builder.duplicate")} title={t("workflows.builder.duplicate")} onClick={() => withBusy("duplicate", async () => {
+                const copy = await api.send<Workflow>("POST", "/workflows", { name: t("workflows.copyName", { name: name.trim() || t("workflows.untitled") }).slice(0, 200), definition: def });
+                onOpen(copy.id);
+              })}>
+                <CopyPlus className="size-4" aria-hidden />
+              </button>
               <button type="button" disabled={!!busy} className={buttonClass("ghost")} aria-label={t("workflows.builder.delete")} onClick={() => window.confirm(t("workflows.builder.confirmDelete")) && withBusy("delete", async () => {
                 await api.send("DELETE", `/workflows/${id}`);
                 onBack();
@@ -446,6 +487,8 @@ function Builder({
                   <ConnectionSelect t={t} provider={def.trigger.connector} connections={connections} value={def.trigger.connectionId ?? ""} onChange={(v) => setTrigger({ connectionId: v || null })} integrationsHref={integrationsHref} />
                 )}
                 <SchemaFields t={t} connector={def.trigger.connector} schema={trigger.configSchema} value={def.trigger.config} onChange={(config) => setTrigger({ config })} />
+                {status === "ACTIVE" && triggerState.next && <p className="mt-3 text-xs text-ink-500">{t("workflows.builder.nextRun", { date: formatDate(triggerState.next, dateLocale, "dateTime") })}</p>}
+                {status === "ACTIVE" && triggerState.error && <p role="alert" className="mt-3 rounded-lg bg-warn-50 p-3 text-xs text-warn-700">{t("workflows.builder.triggerProblem", { reason: reasonText(triggerState.error) })}</p>}
               </>
             )}
           </Card>
@@ -490,7 +533,7 @@ function Builder({
                   </div>
                 )}
                 {connector && connector.auth.type !== "none" && <ConnectionSelect t={t} provider={step.connector} connections={connections} value={step.connectionId ?? ""} onChange={(v) => setStep(i, { connectionId: v || null })} integrationsHref={integrationsHref} />}
-                {action && <SchemaFields key={`${step.connector}.${step.action}`} t={t} connector={step.connector} schema={action.inputSchema} value={step.input} onChange={(input) => setStep(i, { input })} />}
+                {action && <SchemaFields key={`${step.connector}.${step.action}`} t={t} connector={step.connector} schema={action.inputSchema} value={step.input} onChange={(input) => setStep(i, { input })} sources={sourcesFor(i)} />}
                 <div className="mt-4 flex items-center gap-3">
                   <button type="button" disabled={busy === `step-${i}`} className={buttonClass("secondary")} onClick={() => withBusy(`step-${i}`, async () => {
                     // Earlier steps' test outputs and the trigger's sample data fill {{…}} templates, as in a real run.
@@ -588,14 +631,48 @@ function Select({ label, value, onChange, options }: { label: string; value: str
   );
 }
 
-function TextField({ label, value, onChange, mono, multiline, hint }: { label: string; value: string; onChange: (v: string) => void; mono?: boolean; multiline?: boolean; hint?: string }) {
+interface DataSource {
+  label: string;
+  paths: DataPath[];
+}
+interface Insert {
+  label: string;
+  sources: DataSource[];
+}
+
+function TextField({ label, value, onChange, mono, multiline, hint, insert }: { label: string; value: string; onChange: (v: string) => void; mono?: boolean; multiline?: boolean; hint?: string; insert?: Insert }) {
+  const field = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
+  const caret = useRef<number | null>(null);
+  const remember = () => { caret.current = field.current?.selectionStart ?? null; };
   const cls = `mt-1 w-full rounded-lg border border-ink-200 bg-white px-2.5 text-sm outline-none focus:border-ink-400 ${mono ? "font-mono" : ""}`;
   return (
+    <div>
     <label className="block">
       <span className="text-xs font-medium text-ink-700">{label}</span>
-      {multiline ? <textarea rows={3} value={value} onChange={(e) => onChange(e.target.value)} className={`${cls} py-2`} spellCheck={false} /> : <input value={value} onChange={(e) => onChange(e.target.value)} className={`${cls} h-9`} />}
+      {multiline ? <textarea ref={field} onBlur={remember} rows={3} value={value} onChange={(e) => onChange(e.target.value)} className={`${cls} py-2`} spellCheck={false} /> : <input ref={field} onBlur={remember} value={value} onChange={(e) => onChange(e.target.value)} className={`${cls} h-9`} />}
       {hint && <span className="mt-0.5 block text-[11px] text-ink-400">{hint}</span>}
     </label>
+    {insert && insert.sources.length > 0 && (
+      <select
+        aria-label={`${insert.label}: ${label}`}
+        value=""
+        onChange={(e) => {
+          const at = Math.min(caret.current ?? value.length, value.length);
+          const text = `{{${e.target.value}}}`;
+          caret.current = at + text.length;
+          onChange(value.slice(0, at) + text + value.slice(at));
+        }}
+        className="mt-1 h-7 max-w-full rounded-md border-0 bg-transparent px-0 text-xs font-medium text-brand-600 outline-none focus:ring-2 focus:ring-brand-100"
+      >
+        <option value="">{insert.label}</option>
+        {insert.sources.map((s) => (
+          <optgroup key={s.label} label={s.label}>
+            {s.paths.map((p) => <option key={p.path} value={p.path}>{p.path.replace(/^(trigger|steps\.[^.]+)\.?/, "") || p.path}{p.preview && ` — ${p.preview}`}</option>)}
+          </optgroup>
+        ))}
+      </select>
+    )}
+    </div>
   );
 }
 
@@ -631,7 +708,8 @@ const typeOf = (s: JsonSchema): string => {
  * Scalars are text inputs (templates like {{trigger.x}} are allowed everywhere); objects and
  * arrays are JSON text areas.
  */
-function SchemaFields({ t, connector, schema, value, onChange }: { t: T; connector: string; schema: JsonSchema; value: Record<string, unknown>; onChange: (v: Record<string, unknown>) => void }) {
+function SchemaFields({ t, connector, schema, value, onChange, sources }: { t: T; connector: string; schema: JsonSchema; value: Record<string, unknown>; onChange: (v: Record<string, unknown>) => void; sources?: DataSource[] }) {
+  const insert = sources && { label: t("workflows.builder.insertData"), sources };
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const core = CORE.has(connector);
   // Schedule: show only the fields that matter for the chosen frequency.
@@ -660,7 +738,7 @@ function SchemaFields({ t, connector, schema, value, onChange }: { t: T; connect
         }
         if (core && (key === "fields" || key === "categories")) {
           const list = Array.isArray(current) ? current.join(", ") : String(current ?? "");
-          return <TextField key={key} label={label} value={list} hint={s.description} onChange={(v) => set(key, v)} />;
+          return <TextField key={key} label={label} value={list} hint={s.description} insert={insert} onChange={(v) => set(key, v)} />;
         }
         if (kind === "object" || kind === "array" || kind === "json") {
           const text = drafts[key] ?? (current === undefined ? "" : JSON.stringify(current, null, 2));
@@ -672,6 +750,7 @@ function SchemaFields({ t, connector, schema, value, onChange }: { t: T; connect
                 mono
                 multiline
                 hint={t("workflows.builder.json")}
+                insert={insert}
                 onChange={(v) => {
                   setDrafts((d) => ({ ...d, [key]: v }));
                   if (!v.trim()) return set(key, undefined);
@@ -691,6 +770,7 @@ function SchemaFields({ t, connector, schema, value, onChange }: { t: T; connect
             label={label}
             value={current === undefined ? (core && s.default !== undefined ? String(s.default) : "") : String(current)}
             hint={s.description}
+            insert={insert}
             multiline={key === "text" || key === "html" || key === "instructions" || (connector === "data_store" && key === "value")}
             onChange={(v) => set(key, (kind === "number" || kind === "integer") && /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : v)}
           />

@@ -68,6 +68,7 @@ export const notion: ConnectorDefinition = {
   description: "Search, create and update Notion pages and database entries.",
   category: "productivity",
   auth: { type: "oauth2", provider: "notion", scopes: [] },
+  tokenAuth: { label: "Notion API token", hint: "Create an internal connection in the Notion developer portal, copy its token and share the pages you need with it." },
   requiredEnv: ["NOTION_CLIENT_ID", "NOTION_CLIENT_SECRET"],
   rateLimit: { note: "Average of 3 requests per second per integration; 429 with Retry-After.", requestsPerSecond: 3 },
 
@@ -78,8 +79,8 @@ export const notion: ConnectorDefinition = {
   },
 
   async test(ctx) {
-    const r = await ctx.http.request<{ bot?: { workspace_name?: string } }>({ url: `${API}/users/me`, headers: headers(ctx) });
-    return { accountId: ctx.connection.externalAccountId ?? undefined, accountName: r.data.bot?.workspace_name ?? "Notion workspace" };
+    const r = await ctx.http.request<{ id?: string; bot?: { workspace_name?: string } }>({ url: `${API}/users/me`, headers: headers(ctx) });
+    return { accountId: ctx.connection.externalAccountId ?? r.data.id, accountName: r.data.bot?.workspace_name ?? "Notion workspace" };
   },
 
   actions: {

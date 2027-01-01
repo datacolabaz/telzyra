@@ -17,6 +17,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: "/dashboard", label: a("nav.dashboard") },
     { href: "/dashboard/workflows", label: a("nav.workflows") },
     { href: "/dashboard/integrations", label: a("nav.integrations") },
+    { href: "/dashboard/data", label: a("nav.data") },
     { href: "/dashboard/activity", label: a("nav.activity") },
     { href: "/dashboard/billing", label: a("nav.billing") },
     { href: "/dashboard/settings", label: a("nav.settings") },

@@ -35,7 +35,8 @@
     "activity": "Activity",
     "billing": "Plan and billing",
     "settings": "Settings",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "data": "Data"
   },
   "integrations": {
     "title": "Integrations",
@@ -154,7 +155,10 @@
     },
     "hints": {
       "telegram": "Create a bot with @BotFather and paste its token.",
-      "stripe": "Create a restricted key in the Stripe Dashboard (Developers → API keys) with only the permissions you need."
+      "stripe": "Create a restricted key in the Stripe Dashboard (Developers → API keys) with only the permissions you need.",
+      "notion": "Create an internal connection in the Notion developer portal and paste its API token. Then share the pages you need with it.",
+      "slack": "Create a Slack app with the bot scopes chat:write, channels:read, channels:history and im:write, install it in your workspace and paste the token that starts with xoxb-.",
+      "hubspot": "Create a private app in HubSpot with read and write access to contacts and deals and paste its access token."
     }
   },
   "workflows": {
@@ -171,7 +175,8 @@
     },
     "list": {
       "steps": "{count} steps",
-      "open": "Open"
+      "open": "Open",
+      "problem": "Trigger problem"
     },
     "builder": {
       "trigger": "Trigger",
@@ -217,7 +222,11 @@
       "moveUp": "Move up",
       "moveDown": "Move down",
       "viewPlans": "View plans",
-      "ownWebhookNote": "Starts when a POST or PUT request reaches this workflow’s URL. JSON, form and text data are supported."
+      "ownWebhookNote": "Starts when a POST or PUT request reaches this workflow’s URL. JSON, form and text data are supported.",
+      "duplicate": "Duplicate",
+      "insertData": "Insert data…",
+      "nextRun": "Next run: {date}",
+      "triggerProblem": "Telzyra could not check for new events: {reason} No runs start until this works again."
     },
     "runs": {
       "title": "Runs",
@@ -246,7 +255,8 @@
       "workflow.invalid": "The workflow has problems: {issues}",
       "workflow.trigger_registration_failed": "The app did not accept the trigger registration.",
       "invalidJson": "Invalid JSON in {field}.",
-      "workflow.trigger_in_use": "Another active workflow already uses this bot's messages. Pause it first (local polling mode allows one per bot)."
+      "workflow.trigger_in_use": "Another active workflow already uses this bot's messages. Pause it first (local polling mode allows one per bot).",
+      "workflow.trigger_needs_oauth": "This trigger needs the app’s own sign-in and does not work with a token. Choose another trigger."
     },
     "fields": {
       "frequency": "Repeat",
@@ -312,7 +322,8 @@
       "email.send_to_team": "Email the team",
       "webhook": "Webhook",
       "webhook.catch_hook": "Data received"
-    }
+    },
+    "copyName": "{name} (copy)"
   },
   "common": {
     "save": "Save",
@@ -355,7 +366,9 @@
     "google_unavailable": "Google sign-in is not available right now.",
     "google_no_workspace": "Your account has no workspace. Please contact support.",
     "google_account_conflict": "This Google account cannot be connected to the account with this email address. Log in the way you did before, or use “Forgot password”.",
-    "google_already_linked": "This Google account is already connected to another Telzyra account."
+    "google_already_linked": "This Google account is already connected to another Telzyra account.",
+    "account.same_email": "This is already your address.",
+    "account.current_session": "Use “Log out” for this device."
   },
   "settings": {
     "title": "Settings",
@@ -403,7 +416,12 @@
     "googleConnect": "Connect Google account",
     "googleDisconnect": "Disconnect Google",
     "googleConnected": "Google account connected.",
-    "googleDisconnected": "Google account disconnected. Other devices were logged out."
+    "googleDisconnected": "Google account disconnected. Other devices were logged out.",
+    "changeEmail": "Change email address",
+    "newEmail": "New email address",
+    "sendLink": "Send confirmation link",
+    "emailSent": "If {email} can be used, a link was sent there. Your current address stays until you open it.",
+    "logoutDevice": "Log out"
   },
   "notifications": {
     "title": "Notifications",
@@ -417,7 +435,8 @@
       "connection.expired": "{name} needs to be reconnected.",
       "billing.past_due": "The last payment failed. Update your payment method.",
       "billing.updated": "Your plan is now {plan}.",
-      "member.joined": "{name} joined the workspace."
+      "member.joined": "{name} joined the workspace.",
+      "trigger.failed": "“{workflow}” cannot check {app} for new events ({code})."
     }
   },
   "activity": {
@@ -499,5 +518,19 @@
     "conditionalLogic": "conditions and filters",
     "aiSteps": "AI steps",
     "webhooks": "webhooks"
+  },
+  "data": {
+    "title": "Data",
+    "subtitle": "Records your workflows saved with the Data Store step.",
+    "empty": "No records yet. Add a “Save record” step from the Data Store to a workflow.",
+    "noMatch": "No records match.",
+    "collection": "Collection",
+    "all": "All collections",
+    "search": "Search by key",
+    "export": "Download CSV",
+    "delete": "Delete",
+    "confirmDelete": "Delete the record “{key}”?",
+    "previous": "Previous",
+    "next": "Next"
   }
 }

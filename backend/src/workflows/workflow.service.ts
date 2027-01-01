@@ -23,6 +23,12 @@ export const subscriptionSecretAad = (subscriptionId: string) => `webhook-subscr
 
 const toJson = (v: unknown) => v as Prisma.InputJsonValue;
 
+/** Only meaningful while the workflow is active. The stored error is "CODE: provider message". */
+function triggerInfo(w: { status: string; triggerState: { lastError: string | null; nextRunAt: Date | null } | null }) {
+  const s = w.status === "ACTIVE" ? w.triggerState : null;
+  return { nextRunAt: s?.nextRunAt ?? null, triggerError: s?.lastError?.split(":")[0] ?? null };
+}
+
 function denormalize(def: WorkflowDefinition) {
   const manual = def.trigger.connector === MANUAL_TRIGGER.connector;
   return {
@@ -49,14 +55,21 @@ export class WorkflowService {
   }
 
   async list(ctx: AuthContext) {
-    const rows = await this.scoped(ctx).workflow.findMany({ orderBy: { updatedAt: "desc" } });
-    return rows.map((w) => ({ id: w.id, name: w.name, status: w.status, trigger: (w.definition as unknown as WorkflowDefinition).trigger, steps: (w.definition as unknown as WorkflowDefinition).steps.length, updatedAt: w.updatedAt }));
+    const rows = await this.scoped(ctx).workflow.findMany({ orderBy: { updatedAt: "desc" }, include: { triggerState: { select: { lastError: true, nextRunAt: true } } } });
+    return rows.map((w) => ({ ...triggerInfo(w), id: w.id, name: w.name, status: w.status, trigger: (w.definition as unknown as WorkflowDefinition).trigger, steps: (w.definition as unknown as WorkflowDefinition).steps.length, updatedAt: w.updatedAt }));
   }
 
   async get(ctx: AuthContext, id: string) {
     const w = await this.scoped(ctx).workflow.findUnique({ where: { id } });
     if (!w) throw new AppError(404, "not_found");
     return w;
+  }
+
+  /** The workflow with the state of its trigger (next planned run, last failed check). */
+  async detail(ctx: AuthContext, id: string) {
+    const w = await this.get(ctx, id);
+    const triggerState = await this.db.triggerState.findUnique({ where: { workflowId: w.id }, select: { lastError: true, nextRunAt: true } });
+    return { ...w, ...triggerInfo({ status: w.status, triggerState }) };
   }
 
   async create(ctx: AuthContext, input: { name?: unknown; definition?: unknown }, req?: Request) {
@@ -139,6 +152,11 @@ export class WorkflowService {
     if (mode !== "webhook" || !def.trigger.connectionId) return;
     const connector = getConnector(def.trigger.connector)!;
     const spec = connector.webhook;
+    if (spec?.routing === "app") {
+      // Events reach the Telzyra app only for accounts connected through it, not for a customer's own token.
+      const conn = await this.scoped(ctx).connection.findUnique({ where: { id: def.trigger.connectionId }, select: { authType: true } });
+      if (conn?.authType !== "OAUTH2") throw new AppError(400, "workflow.trigger_needs_oauth");
+    }
     if (!spec || spec.routing === "app") return; // app-level webhooks are configured once for the Telzyra app
 
     // One provider subscription per connection, shared by all workflows using it.

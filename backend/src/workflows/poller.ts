@@ -8,6 +8,7 @@ import { getConnector } from "../integrations/core/registry.js";
 import { QUEUES, type JobQueue } from "../queue/queue.js";
 import type { WorkflowDefinition } from "./definition.js";
 import type { WorkflowEngine } from "./engine.js";
+import type { NotificationService } from "../notifications/notification.service.js";
 
 /**
  * Polling triggers. A per-minute tick enqueues one poll job per due workflow
@@ -20,6 +21,7 @@ export class TriggerPoller {
     private readonly runtime: ConnectorRuntime,
     private readonly engine: WorkflowEngine,
     private readonly queue: JobQueue,
+    private readonly notifications: NotificationService,
     private readonly intervalMinutes = env.POLL_INTERVAL_MINUTES,
   ) {}
 
@@ -65,6 +67,11 @@ export class TriggerPoller {
       const message = err instanceof ConnectorError ? `${err.code}: ${err.message}` : "poll failed";
       logger.warn({ workflowId, message }, "trigger poll failed");
       await this.db.triggerState.upsert({ where: { workflowId: wf.id }, create: { workflowId: wf.id, lastPolledAt: new Date(), lastError: message }, update: { lastPolledAt: new Date(), lastError: message } });
+      // One failed check is normal (network, provider pause). Two in a row: the owner should know that nothing starts.
+      if (wf.triggerState?.lastError) {
+        const code = err instanceof ConnectorError ? err.code : "UNKNOWN";
+        await this.notifications.notify(wf.workspaceId, "trigger.failed", { workflowId: wf.id, workflow: wf.name, app: connector.name, code }, { once: { key: "workflowId" }, email: { template: "triggerFailed", path: `/dashboard/workflows?id=${wf.id}` } });
+      }
     }
   }
 }

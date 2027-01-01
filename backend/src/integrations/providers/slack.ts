@@ -52,6 +52,7 @@ export const slack: ConnectorDefinition = {
   description: "Post messages and react to messages in your Slack workspace.",
   category: "communication",
   auth: { type: "oauth2", provider: "slack", scopes: SLACK_SCOPES },
+  tokenAuth: { label: "Bot User OAuth Token", hint: "Create a Slack app with the bot scopes chat:write, channels:read, channels:history and im:write, install it and paste the token that starts with xoxb-." },
   requiredEnv: ["SLACK_CLIENT_ID", "SLACK_CLIENT_SECRET", "SLACK_SIGNING_SECRET"],
   rateLimit: { note: "Tiered per method (e.g. chat.postMessage ~1 message/second per channel); 429 with Retry-After." },
 

@@ -10,7 +10,7 @@ import { getCurrentSession, type CurrentSession } from "@/lib/auth/session";
 import type { AppProps } from "./shared";
 import { SessionUnavailable } from "./SessionUnavailable";
 
-type Section = "settings" | "activity" | "billing" | "notifications";
+type Section = "settings" | "activity" | "billing" | "notifications" | "data";
 
 async function Content({ path, section, render }: { path: string; section: Section; render: (p: AppProps, s: CurrentSession, locale: Locale) => ReactNode }) {
   const locale = await getLocale();

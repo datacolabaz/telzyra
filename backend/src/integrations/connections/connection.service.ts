@@ -65,8 +65,8 @@ export class ConnectionService {
   /** Bot-token / API-key connections: validate against the provider before storing anything. */
   async createWithSecret(ctx: AuthContext, connectorId: string, secret: string, req?: Request) {
     const def = getConnector(connectorId);
-    if (!def || (def.auth.type !== "bot_token" && def.auth.type !== "api_key")) throw new AppError(400, "integrations.unknown_connector");
-    const creds = def.auth.type === "bot_token" ? { botToken: secret } : { apiKey: secret };
+    if (!def || (def.auth.type !== "bot_token" && def.auth.type !== "api_key" && !def.tokenAuth)) throw new AppError(400, "integrations.unknown_connector");
+    const creds = def.auth.type === "bot_token" ? { botToken: secret } : def.auth.type === "api_key" ? { apiKey: secret } : { accessToken: secret };
     const tempCtx = {
       credentials: creds,
       connection: { id: "pending", workspaceId: ctx.workspaceId, externalAccountId: null },
@@ -81,16 +81,16 @@ export class ConnectionService {
       throw new AppError(400, "connection.invalid_credentials", { providerCode: code });
     }
 
-    const authType = def.auth.type === "bot_token" ? "BOT_TOKEN" : "API_KEY";
+    const authType = def.auth.type === "bot_token" ? ("BOT_TOKEN" as const) : ("API_KEY" as const);
     const conn = await this.db.$transaction(async (tx) => {
       const existing = identity.accountId
         ? await tx.connection.findFirst({ where: { workspaceId: ctx.workspaceId, provider: connectorId, externalAccountId: identity.accountId } })
         : null;
-      const data = { displayName: identity.accountName, status: "ACTIVE" as const, lastError: null, lastCheckedAt: new Date(), health: { ok: true, checkedAt: new Date().toISOString() } };
+      const data = { authType, displayName: identity.accountName, status: "ACTIVE" as const, lastError: null, lastCheckedAt: new Date(), health: { ok: true, checkedAt: new Date().toISOString() } };
       const c = existing
         ? await tx.connection.update({ where: { id: existing.id }, data })
         : await tx.connection.create({
-            data: { ...data, workspaceId: ctx.workspaceId, provider: connectorId, authType, externalAccountId: identity.accountId ?? null, scopes: [], createdById: ctx.userId },
+            data: { ...data, workspaceId: ctx.workspaceId, provider: connectorId, externalAccountId: identity.accountId ?? null, scopes: [], createdById: ctx.userId },
           });
       await this.credentials.save(tx, c, creds);
       return c;
@@ -139,7 +139,7 @@ export class ConnectionService {
         const cctx = await this.runtime.context(ctx.workspaceId, def, c.id);
         const subs = await this.db.webhookSubscription.findMany({ where: { connectionId: c.id, workspaceId: ctx.workspaceId } });
         for (const s of subs) await def.webhook?.unsubscribe?.(cctx, s.externalId).catch(() => undefined);
-        if (def.auth.type === "oauth2") {
+        if (def.auth.type === "oauth2" && c.authType === "OAUTH2") {
           await getOAuthProvider(def.auth.provider)?.revoke?.({ accessToken: cctx.credentials.accessToken, refreshToken: cctx.credentials.refreshToken as string | undefined }, cctx.credentials).catch((err) => {
             logger.warn({ provider: c.provider, err: err instanceof Error ? err.message : String(err) }, "provider token revocation failed");
           });

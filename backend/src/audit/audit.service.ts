@@ -4,6 +4,10 @@ import { logger } from "../lib/logger.js";
 import { Prisma } from "../generated/prisma/client.js";
 
 export type AuditAction =
+  | "account.email_change_requested"
+  | "account.email_changed"
+  | "auth.session_revoked"
+  | "data.deleted"
   | "auth.registered"
   | "auth.login.success"
   | "auth.login.failed"

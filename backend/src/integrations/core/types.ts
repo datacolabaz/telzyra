@@ -138,6 +138,11 @@ export interface ConnectorDefinition {
   description: string;
   category: "communication" | "productivity" | "crm" | "commerce" | "payments" | "social" | "core";
   auth: AuthSpec;
+  /**
+   * OAuth connectors: customers may instead paste a token of their own app or integration. Offered while
+   * the Telzyra app for this provider is not set up (requiredEnv). App-level webhook triggers need OAuth.
+   */
+  tokenAuth?: { label: string; hint: string };
   actions: Record<string, ActionDefinition>;
   triggers: Record<string, TriggerDefinition>;
   rateLimit: { note: string; requestsPerSecond?: number };

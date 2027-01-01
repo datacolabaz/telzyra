@@ -152,6 +152,7 @@ export class OAuthService {
         if (conn && conn.externalAccountId && conn.externalAccountId !== identity.externalAccountId) throw new OAuthError("oauth.account_mismatch");
 
         const data = {
+          authType: "OAUTH2" as const,
           displayName: identity.displayName,
           externalAccountId: identity.externalAccountId,
           scopes: tokens.scopes.length ? tokens.scopes : def.auth.type === "oauth2" ? def.auth.scopes : [],
@@ -160,7 +161,7 @@ export class OAuthService {
         };
         conn = conn
           ? await tx.connection.update({ where: { id: conn.id }, data })
-          : await tx.connection.create({ data: { ...data, workspaceId: state.workspaceId, provider: state.provider, authType: "OAUTH2", createdById: state.userId } });
+          : await tx.connection.create({ data: { ...data, workspaceId: state.workspaceId, provider: state.provider, createdById: state.userId } });
         await this.credentials.save(tx, conn, CredentialService.fromTokens(tokens), tokens.expiresAt ?? null);
         return conn;
       });

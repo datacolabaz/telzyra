@@ -23,6 +23,24 @@ const COPY = {
     ru: { subject: "Пароль Telzyra изменён", body: "Здравствуйте, {name}! Ваш пароль только что изменён, на других устройствах выполнен выход. Если это были не вы, сразу сбросьте пароль.", button: "Сбросить пароль" },
     tr: { subject: "Telzyra şifreniz değiştirildi", body: "Merhaba {name}, şifreniz az önce değiştirildi ve diğer cihazlardaki oturumlar kapatıldı. Bunu siz yapmadıysanız şifrenizi hemen sıfırlayın.", button: "Şifreyi sıfırla" },
   },
+  emailChange: {
+    en: { subject: "Confirm your new email address", body: "Hi {name}, confirm this address to use it for your Telzyra account. Until then the old address stays in use.", button: "Confirm new address", note: "The link works for 24 hours. If you did not ask for this, ignore this message." },
+    az: { subject: "Yeni e-poçt ünvanınızı təsdiqləyin", body: "Salam, {name}. Bu ünvandan Telzyra hesabınızda istifadə etmək üçün onu təsdiqləyin. O vaxta qədər köhnə ünvan qalır.", button: "Yeni ünvanı təsdiqlə", note: "Link 24 saat işləyir. Bunu siz istəməmisinizsə, məktuba məhəl qoymayın." },
+    ru: { subject: "Подтвердите новый адрес эл. почты", body: "Здравствуйте, {name}! Подтвердите этот адрес, чтобы использовать его для аккаунта Telzyra. До этого действует старый адрес.", button: "Подтвердить новый адрес", note: "Ссылка действует 24 часа. Если вы этого не запрашивали, не обращайте внимания на письмо." },
+    tr: { subject: "Yeni e-posta adresinizi doğrulayın", body: "Merhaba {name}, bu adresi Telzyra hesabınızda kullanmak için doğrulayın. O zamana kadar eski adres geçerli kalır.", button: "Yeni adresi doğrula", note: "Bağlantı 24 saat geçerlidir. Bunu siz istemediyseniz bu mesajı dikkate almayın." },
+  },
+  emailChanged: {
+    en: { subject: "Your Telzyra email address was changed", body: "Hi {name}, your account now uses {email}. If this was not you, write to hello@telzyra.com immediately." },
+    az: { subject: "Telzyra e-poçt ünvanınız dəyişdirildi", body: "Salam, {name}. Hesabınız indi {email} ünvanından istifadə edir. Bunu siz etməmisinizsə, dərhal hello@telzyra.com ünvanına yazın." },
+    ru: { subject: "Адрес эл. почты Telzyra изменён", body: "Здравствуйте, {name}! Теперь ваш аккаунт использует адрес {email}. Если это были не вы, сразу напишите на hello@telzyra.com." },
+    tr: { subject: "Telzyra e-posta adresiniz değiştirildi", body: "Merhaba {name}, hesabınız artık {email} adresini kullanıyor. Bunu siz yapmadıysanız hemen hello@telzyra.com adresine yazın." },
+  },
+  triggerFailed: {
+    en: { subject: "Workflow cannot check for new events: {workflow}", body: "“{workflow}” is active, but Telzyra cannot read new events from {app} ({code}). Nothing starts until this works again.", button: "Open workflow", note: "At most one message per workflow per day. You can turn these off in Settings." },
+    az: { subject: "İş axını yeni hadisələri yoxlaya bilmir: {workflow}", body: "“{workflow}” aktivdir, amma Telzyra {app} tətbiqindən yeni hadisələri oxuya bilmir ({code}). Bu düzələnə qədər heç nə başlamır.", button: "İş axınını aç", note: "Hər iş axını üçün gündə ən çox bir məktub. Bunları Parametrlərdə söndürə bilərsiniz." },
+    ru: { subject: "Процесс не может проверить новые события: {workflow}", body: "Процесс «{workflow}» активен, но Telzyra не может получить новые события из {app} ({code}). До исправления ничего не запускается.", button: "Открыть процесс", note: "Не более одного письма в день на процесс. Отключить их можно в настройках." },
+    tr: { subject: "İş akışı yeni olayları denetleyemiyor: {workflow}", body: "“{workflow}” etkin, ancak Telzyra {app} uygulamasından yeni olayları okuyamıyor ({code}). Bu düzelene kadar hiçbir şey başlamaz.", button: "İş akışını aç", note: "Her iş akışı için günde en fazla bir mesaj. Bunları Ayarlar'dan kapatabilirsiniz." },
+  },
   invite: {
     en: { subject: "{inviter} invited you to {workspace} on Telzyra", body: "{inviter} invited you to work together in the {workspace} workspace. Log in or sign up with this email address to accept.", button: "Accept invitation", note: "The invitation is valid for 7 days." },
     az: { subject: "{inviter} sizi Telzyra-da “{workspace}” iş sahəsinə dəvət edir", body: "{inviter} sizi “{workspace}” iş sahəsində birgə işləməyə dəvət edir. Qəbul etmək üçün bu e-poçt ünvanı ilə daxil olun və ya qeydiyyatdan keçin.", button: "Dəvəti qəbul et", note: "Dəvət 7 gün etibarlıdır." },

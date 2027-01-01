@@ -122,6 +122,14 @@ const schema = z.object({
 
   /** Paddle Billing. Sandbox is the default: real payments need PADDLE_ENV=production. */
   PADDLE_ENV: z.enum(["sandbox", "production"]).default("sandbox"),
+  /**
+   * Accounts that may use the sandbox checkout on the production server, comma-separated. Test cards are
+   * public, so without this limit anyone could give themselves a paid plan. Ignored with real payments.
+   */
+  BILLING_TEST_EMAILS: z
+    .string()
+    .default("")
+    .transform((v) => v.split(",").map((e) => e.trim().toLowerCase()).filter(Boolean)),
   PADDLE_API_KEY: z.string().optional(),
   PADDLE_WEBHOOK_SECRET: z.string().optional(),
   /** Price ids as JSON: {"starter":{"month":"pri_…","year":"pri_…"},"pro":{…},"business":{…}} */

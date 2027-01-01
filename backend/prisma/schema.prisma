@@ -121,6 +121,7 @@ model Session {
 enum AuthTokenPurpose {
   PASSWORD_RESET
   EMAIL_VERIFY
+  EMAIL_CHANGE
 }
 
 /// Single-use e-mail links. Only the SHA-256 of the token is stored.
@@ -129,7 +130,8 @@ model AuthToken {
   userId    String           @db.Uuid
   purpose   AuthTokenPurpose
   tokenHash String           @unique
-  /// Address the link was sent to; a verification link only verifies this address.
+  /// Address the link was sent to; a verification link only verifies this address, and a change link
+  /// makes it the account's new address.
   email     String
   expiresAt DateTime
   usedAt    DateTime?
