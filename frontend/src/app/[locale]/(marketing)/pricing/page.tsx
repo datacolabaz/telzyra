@@ -12,6 +12,7 @@ export default async function PricingPage() {
     <>
       <Section labelledBy="pricing-page-title" className="!pt-16 sm:!pt-20">
         <SectionHeader
+          as="h1"
           id="pricing-page-title"
           eyebrow={t("page.eyebrow")}
           title={t("page.title")}

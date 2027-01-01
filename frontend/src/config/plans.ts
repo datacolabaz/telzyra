@@ -1,11 +1,11 @@
-import { cacheLife } from "next/cache";
 import type { Currency } from "./currency";
 
 /**
  * Subscription plans.
  *
- * Contract for GET /v1/plans on the Telzyra Platform API. Limits are configured in the
- * backend; the values below are PLACEHOLDER DEFAULTS used only until the API is live.
+ * Same values as GET /v1/plans on the Platform API (backend/src/plans.ts); a backend test fails
+ * if the two drift apart. They are compiled in rather than fetched: fetching identical data would
+ * wake the sleeping API on every cache refresh. Values are placeholders until billing is set up.
  * Plan names and descriptions are localized via messages/<locale>/pricing.json (plans.<id>).
  */
 export type PlanId = "free" | "starter" | "pro" | "business";
@@ -13,6 +13,8 @@ export type PlanId = "free" | "starter" | "pro" | "business";
 export interface PlanLimits {
   /** Node executions per month. */
   operationsPerMonth: number;
+  /** AI steps per month (they call a paid model, so they have their own cap). */
+  aiStepsPerMonth: number;
   /** Simultaneously active workflows. null = unlimited. */
   activeWorkflows: number | null;
   /** Minimum interval between scheduled runs, in minutes. */
@@ -44,42 +46,26 @@ export const PLANS: Plan[] = [
   {
     id: "free",
     monthlyPrice: { AZN: 0, USD: 0, TRY: 0, RUB: 0 },
-    limits: { operationsPerMonth: 1000, activeWorkflows: 2, minScheduleMinutes: 15, historyDays: 7, members: 1 },
+    limits: { operationsPerMonth: 1000, aiStepsPerMonth: 0, activeWorkflows: 2, minScheduleMinutes: 15, historyDays: 7, members: 1 },
     features: ["webhooks"],
   },
   {
     id: "starter",
     monthlyPrice: { AZN: 15, USD: 9, TRY: 449, RUB: 749 },
-    limits: { operationsPerMonth: 10000, activeWorkflows: 10, minScheduleMinutes: 5, historyDays: 30, members: 1 },
+    limits: { operationsPerMonth: 10000, aiStepsPerMonth: 0, activeWorkflows: 10, minScheduleMinutes: 5, historyDays: 30, members: 1 },
     features: ["webhooks", "conditionalLogic"],
   },
   {
     id: "pro",
     monthlyPrice: { AZN: 32, USD: 19, TRY: 949, RUB: 1549 },
     highlighted: true,
-    limits: { operationsPerMonth: 40000, activeWorkflows: null, minScheduleMinutes: 1, historyDays: 30, members: 3 },
+    limits: { operationsPerMonth: 40000, aiStepsPerMonth: 300, activeWorkflows: null, minScheduleMinutes: 1, historyDays: 30, members: 3 },
     features: ["webhooks", "conditionalLogic", "aiSteps"],
   },
   {
     id: "business",
     monthlyPrice: { AZN: 83, USD: 49, TRY: 2449, RUB: 3990 },
-    limits: { operationsPerMonth: 150000, activeWorkflows: null, minScheduleMinutes: 1, historyDays: 90, members: 10 },
+    limits: { operationsPerMonth: 150000, aiStepsPerMonth: 1000, activeWorkflows: null, minScheduleMinutes: 1, historyDays: 90, members: 10 },
     features: ["webhooks", "conditionalLogic", "aiSteps", "teamRoles", "prioritySupport"],
   },
 ];
-
-/** Fetch plans from the API when configured; fall back to defaults. */
-export async function getPlans(): Promise<Plan[]> {
-  "use cache";
-  cacheLife("hours");
-  const api = process.env.TELZYRA_API_URL;
-  if (!api) return PLANS;
-  try {
-    // Short timeout: during the build the API may be unreachable; defaults are used then.
-    const res = await fetch(`${api}/v1/plans`, { signal: AbortSignal.timeout(3000) });
-    if (!res.ok) return PLANS;
-    return (await res.json()) as Plan[];
-  } catch {
-    return PLANS;
-  }
-}

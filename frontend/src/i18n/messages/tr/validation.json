@@ -5,8 +5,21 @@
   "nameMin": "Ad en az {min} karakter olmalıdır.",
   "auth.invalid_credentials": "E-posta veya şifre hatalı.",
   "auth.email_taken": "Bu e-posta adresiyle kayıtlı bir hesap zaten var.",
-  "service.unavailable": "Hesap hizmetleri henüz kullanılamıyor. Lütfen daha sonra tekrar deneyin.",
+  "service.unavailable": "Hesap hizmeti şu anda yanıt vermiyor. Lütfen biraz sonra tekrar deneyin.",
   "unknown": "Bir sorun oluştu. Lütfen tekrar deneyin.",
   "rate_limited": "Çok fazla deneme yapıldı. Lütfen birkaç dakika bekleyip tekrar deneyin.",
-  "auth.unauthorized": "Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın."
+  "auth.unauthorized": "Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın.",
+  "auth.csrf_failed": "Oturumunuz doğrulanamadı. Sayfayı yenileyip tekrar deneyin.",
+  "auth.forbidden": "Bu işlem için yetkiniz yok.",
+  "invalid": "Bu alanı kontrol edin: girilen değer geçerli değil.",
+  "invalid_json": "Bu alanı kontrol edin: girilen değer geçerli değil.",
+  "not_found": "İstenen öğe bulunamadı.",
+  "google_denied": "Google ile giriş iptal edildi.",
+  "google_invalid_state": "Google giriş bağlantısının süresi doldu veya başka bir tarayıcıda açıldı. Lütfen tekrar deneyin.",
+  "google_exchange_failed": "Google ile giriş başarısız oldu. Lütfen tekrar deneyin.",
+  "google_email_unverified": "Google e-posta adresiniz doğrulanmamış, bu nedenle giriş için kullanılamaz.",
+  "google_unavailable": "Google ile giriş şu anda kullanılamıyor.",
+  "google_no_workspace": "Hesabınızın çalışma alanı yok. Lütfen destekle iletişime geçin.",
+  "auth.link_invalid": "Bu bağlantının süresi dolmuş veya zaten kullanılmış.",
+  "email.unavailable": "Şu anda e-posta gönderemiyoruz. hello@telzyra.com adresine yazın, yardımcı olalım."
 }

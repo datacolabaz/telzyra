@@ -54,7 +54,8 @@
     "schedule": "{count} dakikada bir çalıştırma",
     "history": "{count} günlük çalıştırma geçmişi",
     "members": "{count} ekip üyesi",
-    "member": "1 ekip üyesi"
+    "member": "1 ekip üyesi",
+    "aiSteps": "Ayda {count} yapay zekâ adımı"
   },
   "features": {
     "webhooks": "Webhook'lar ve HTTP istekleri",
@@ -63,5 +64,5 @@
     "teamRoles": "Ekip rolleri ve yetkiler",
     "prioritySupport": "Öncelikli destek"
   },
-  "footnote": "Fiyatlara geçerli vergiler dahil değildir. Plan limitleri genel kullanıma açılmadan önce güncellenebilir."
+  "footnote": "Telzyra erken erişim aşamasındadır ve ücretli planlar henüz satışta değildir; her hesap ücretsiz planla başlar. Koşullar ve yapay zekâ adımları ücretli planlarla birlikte açılacak. Fiyatlara vergiler dahil değildir, plan limitleri satış başlayana kadar değişebilir."
 }

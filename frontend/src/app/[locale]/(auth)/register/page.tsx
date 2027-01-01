@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SITE } from "@/config/site";
 import { Suspense } from "react";
+import { RedirectIfSignedIn } from "@/components/auth/RedirectIfSignedIn";
 import { AuthForm } from "@/components/auth/AuthForm";
 import { buildMetadata } from "@/i18n/seo";
 import { localizedPath } from "@/i18n/routing";
@@ -21,15 +22,14 @@ async function RegisterForm({ searchParams }: { searchParams: Promise<{ plan?: s
   return (
     <>
       {plan && (
-        <p className="mb-4 inline-flex rounded-full bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-600">
-          {t("register.selectedPlan", { plan: tp(`plans.${plan}.name`) })}
+        <p className="mb-4 rounded-lg bg-brand-50 px-3 py-2 text-xs font-medium leading-relaxed text-brand-600">
+          {t(plan === "free" ? "register.selectedPlan" : "register.selectedPaidPlan", { plan: tp(`plans.${plan}.name`) })}
         </p>
       )}
       <AuthForm
         mode="register"
         locale={locale}
         apiUrl={SITE.publicApiUrl}
-        plan={plan}
         errors={errors}
         labels={{
           submit: t("register.submit"),
@@ -38,6 +38,10 @@ async function RegisterForm({ searchParams }: { searchParams: Promise<{ plan?: s
           email: t("fields.email"),
           password: t("fields.password"),
           passwordHint: t("fields.passwordHint"),
+          showPassword: t("fields.showPassword"),
+          hidePassword: t("fields.hidePassword"),
+          google: t("social.google"),
+          or: t("social.or"),
         }}
       />
     </>
@@ -51,6 +55,9 @@ export default async function RegisterPage({ searchParams }: PageProps<"/[locale
 
   return (
     <>
+      <Suspense>
+        <RedirectIfSignedIn />
+      </Suspense>
       <h1 className="text-xl font-semibold tracking-[-0.02em] text-ink-950">{t("register.title")}</h1>
       <p className="mt-1.5 text-sm text-ink-500">{t("register.description")}</p>
       <div className="mt-6">

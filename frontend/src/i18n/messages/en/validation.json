@@ -5,8 +5,21 @@
   "nameMin": "Name must be at least {min} characters.",
   "auth.invalid_credentials": "The email or password is incorrect.",
   "auth.email_taken": "An account with this email already exists.",
-  "service.unavailable": "Account services are not available yet. Please try again later.",
+  "service.unavailable": "We can't reach the account service right now. Please try again in a moment.",
   "unknown": "Something went wrong. Please try again.",
   "rate_limited": "Too many attempts. Please wait a few minutes and try again.",
-  "auth.unauthorized": "Your session has expired. Please log in again."
+  "auth.unauthorized": "Your session has expired. Please log in again.",
+  "auth.csrf_failed": "Your session could not be verified. Refresh the page and try again.",
+  "auth.forbidden": "You don't have permission to do this.",
+  "invalid": "Check this field: the value is not valid.",
+  "invalid_json": "Check this field: the value is not valid.",
+  "not_found": "The requested item was not found.",
+  "google_denied": "Google sign-in was cancelled.",
+  "google_invalid_state": "The Google sign-in link expired or was opened in another browser. Please try again.",
+  "google_exchange_failed": "Google sign-in failed. Please try again.",
+  "google_email_unverified": "Your Google email address is not verified, so it cannot be used to sign in.",
+  "google_unavailable": "Google sign-in is not available right now.",
+  "google_no_workspace": "Your account has no workspace. Please contact support.",
+  "auth.link_invalid": "This link has expired or was already used.",
+  "email.unavailable": "We cannot send email right now. Write to hello@telzyra.com and we will help."
 }

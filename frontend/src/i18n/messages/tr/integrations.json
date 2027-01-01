@@ -18,10 +18,10 @@
     "beta": "Beta",
     "planned": "Planlanıyor"
   },
-  "notice": "Henüz hiçbir üçüncü taraf bağlayıcı yayında değil. Bir bağlayıcı yayınlanana kadar çoğu servise webhook'lar ve HTTP istekleri aracılığıyla bağlanabilirsiniz.",
+  "notice": "Webhook’lar, HTTP istekleri, zamanlamalar ve veri deposu bugün çalışıyor. Aşağıdaki uygulama bağlayıcıları hâlâ test ediliyor ve tek tek açılıyor.",
   "universal": {
     "title": "Her API ile çalışır",
-    "description": "Henüz özel bağlayıcısı olmayan servisleri bağlamak için Webhook tetikleyicisini ve HTTP Request işlemini kullanın."
+    "description": "Henüz özel bağlayıcısı olmayan servisler için Webhook tetikleyicisini ve HTTP isteği işlemini kullanın."
   },
   "request": {
     "title": "Aradığınız uygulama yok mu?",

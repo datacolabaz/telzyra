@@ -7,7 +7,7 @@
   "items": {
     "builder": {
       "title": "Visual Workflow Builder",
-      "description": "Design automations on a clear canvas by connecting nodes. See the whole process at a glance and change it without touching code."
+      "description": "Build automations step by step in a clear editor. See the whole process at a glance and change it without touching code."
     },
     "integrations": {
       "title": "App Integrations",

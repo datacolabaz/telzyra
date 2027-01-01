@@ -5,8 +5,21 @@
   "nameMin": "Ad ən azı {min} simvoldan ibarət olmalıdır.",
   "auth.invalid_credentials": "E-poçt və ya şifrə yanlışdır.",
   "auth.email_taken": "Bu e-poçt ünvanı ilə artıq hesab mövcuddur.",
-  "service.unavailable": "Hesab xidmətləri hələ əlçatan deyil. Bir az sonra yenidən cəhd edin.",
+  "service.unavailable": "Hesab xidməti hazırda cavab vermir. Bir az sonra yenidən cəhd edin.",
   "unknown": "Xəta baş verdi. Yenidən cəhd edin.",
   "rate_limited": "Çox sayda cəhd edildi. Bir neçə dəqiqə gözləyib yenidən cəhd edin.",
-  "auth.unauthorized": "Sessiyanızın müddəti bitib. Yenidən daxil olun."
+  "auth.unauthorized": "Sessiyanızın müddəti bitib. Yenidən daxil olun.",
+  "auth.csrf_failed": "Sessiyanızı yoxlamaq mümkün olmadı. Səhifəni yeniləyib yenidən cəhd edin.",
+  "auth.forbidden": "Bu əməliyyat üçün icazəniz yoxdur.",
+  "invalid": "Bu sahəni yoxlayın: daxil edilən dəyər düzgün deyil.",
+  "invalid_json": "Bu sahəni yoxlayın: daxil edilən dəyər düzgün deyil.",
+  "not_found": "Axtardığınız element tapılmadı.",
+  "google_denied": "Google ilə giriş ləğv edildi.",
+  "google_invalid_state": "Google giriş linkinin vaxtı bitib və ya başqa brauzerdə açılıb. Yenidən cəhd edin.",
+  "google_exchange_failed": "Google ilə giriş alınmadı. Yenidən cəhd edin.",
+  "google_email_unverified": "Google e-poçt ünvanınız təsdiqlənməyib, ona görə onunla daxil olmaq mümkün deyil.",
+  "google_unavailable": "Google ilə giriş hazırda əlçatan deyil.",
+  "google_no_workspace": "Hesabınızın iş sahəsi yoxdur. Dəstək ilə əlaqə saxlayın.",
+  "auth.link_invalid": "Bu linkin vaxtı bitib və ya artıq istifadə olunub.",
+  "email.unavailable": "Hazırda e-poçt göndərə bilmirik. hello@telzyra.com ünvanına yazın, kömək edək."
 }

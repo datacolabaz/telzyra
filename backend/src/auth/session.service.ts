@@ -55,12 +55,14 @@ export class SessionService {
   /** Resolves a cookie token to an auth context, or null if missing/expired/revoked. */
   async resolve(token: string | undefined): Promise<AuthContext | null> {
     if (!token || token.length < 20 || token.length > 100) return null;
-    const session = await this.db.session.findUnique({ where: { tokenHash: sha256(token) } });
+    // One query: the session plus the user's memberships (few per user); it runs on every authenticated request.
+    const session = await this.db.session.findUnique({
+      where: { tokenHash: sha256(token) },
+      include: { user: { select: { memberships: { select: { workspaceId: true, role: true } } } } },
+    });
     if (!session || session.revokedAt || session.expiresAt <= new Date()) return null;
 
-    const membership = await this.db.membership.findUnique({
-      where: { userId_workspaceId: { userId: session.userId, workspaceId: session.workspaceId } },
-    });
+    const membership = session.user.memberships.find((m) => m.workspaceId === session.workspaceId);
     if (!membership) return null; // removed from the workspace: the session no longer grants access
 
     if (Date.now() - session.lastSeenAt.getTime() > TOUCH_INTERVAL_MS) {

@@ -12,9 +12,14 @@ type SeoPage =
   | "docs"
   | "privacy"
   | "terms"
+  | "dataDeletion"
   | "dashboard"
   | "login"
-  | "register";
+  | "register"
+  | "forgotPassword"
+  | "resetPassword"
+  | "verifyEmail"
+  | "pay";
 
 /**
  * Per-locale metadata: title, description, canonical, hreflang alternates, Open Graph.
@@ -31,6 +36,7 @@ export async function buildMetadata(
   const description = t(`${page}.description`);
   const canonical = localizedPath(locale, path);
   const index = opts.index ?? true;
+  const image = { url: `/og/${locale}.png`, width: 1200, height: 630, alt: `${SITE.name} — ${title}` };
 
   return {
     metadataBase: new URL(SITE.url),
@@ -50,7 +56,8 @@ export async function buildMetadata(
       alternateLocale: ACTIVE_LOCALES.filter((l) => l !== locale).map(
         (l) => LOCALES[l].ogLocale,
       ),
+      images: [image],
     },
-    twitter: { card: "summary_large_image", title, description },
+    twitter: { card: "summary_large_image", title, description, images: [image.url] },
   };
 }

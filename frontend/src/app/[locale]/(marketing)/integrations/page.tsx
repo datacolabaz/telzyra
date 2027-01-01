@@ -21,7 +21,7 @@ export default async function IntegrationsPage() {
   return (
     <>
       <Section labelledBy="integrations-page-title" className="!pt-16 sm:!pt-20">
-        <SectionHeader id="integrations-page-title" eyebrow={t("page.eyebrow")} title={t("page.title")} description={t("page.description")} />
+        <SectionHeader as="h1" id="integrations-page-title" eyebrow={t("page.eyebrow")} title={t("page.title")} description={t("page.description")} />
 
         {!anyLive && (
           <p className="mt-8 flex max-w-3xl gap-3 rounded-xl border border-ink-100 bg-ink-50 p-4 text-sm leading-relaxed text-ink-700">
@@ -37,16 +37,18 @@ export default async function IntegrationsPage() {
             return (
               <section key={cat} aria-labelledby={`cat-${cat}`}>
                 <h2 id={`cat-${cat}`} className="text-sm font-semibold text-ink-950">{t(`categories.${cat}`)}</h2>
-                <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {items.map((i) => (
-                    <li key={i.id} className="flex items-center justify-between rounded-xl border border-ink-100 px-4 py-3.5">
-                      <span className="flex items-center gap-3">
-                        <span aria-hidden className="inline-flex size-8 items-center justify-center rounded-lg bg-ink-50 text-xs font-semibold text-ink-700 ring-1 ring-inset ring-ink-100">
+                    <li key={i.id} className="flex items-center justify-between gap-3 rounded-xl border border-ink-100 px-4 py-3.5">
+                      <span className="flex min-w-0 items-center gap-3">
+                        <span aria-hidden className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-ink-50 text-xs font-semibold text-ink-700 ring-1 ring-inset ring-ink-100">
                           {i.name.slice(0, 2)}
                         </span>
                         <span className="text-sm font-medium text-ink-900" translate="no">{i.name}</span>
                       </span>
-                      <Badge tone={STATUS_TONE[i.status]}>{t(`status.${i.status}`)}</Badge>
+                      <span className="shrink-0">
+                        <Badge tone={STATUS_TONE[i.status]}>{t(`status.${i.status}`)}</Badge>
+                      </span>
                     </li>
                   ))}
                 </ul>

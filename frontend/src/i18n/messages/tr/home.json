@@ -120,7 +120,7 @@
       },
       {
         "q": "Programlama bilgisi gerekiyor mu?",
-        "a": "Hayır. İş akışları düğümleri birbirine bağlayıp alanları eşleştirerek görsel olarak oluşturulur. Teknik bilginiz varsa, ileri düzey durumlar için webhook'ları, HTTP isteklerini ve özel ifadeleri de kullanabilirsiniz."
+        "a": "Hayır. İş akışlarını adım ekleyip alanlarını doldurarak kurarsınız. Teknik bilginiz varsa ileri düzey durumlar için webhook’ları ve HTTP isteklerini de kullanabilirsiniz."
       },
       {
         "q": "Hangi uygulamaları bağlayabilirim?",
@@ -138,6 +138,6 @@
   },
   "finalCta": {
     "title": "Bir sonraki otomasyonunuz burada başlıyor.",
-    "description": "Ücretsiz bir hesap oluşturun ve ilk iş akışınızı dakikalar içinde kurun."
+    "description": "Ücretsiz bir hesap oluşturun ve ilk iş akışınızı bir şablondan kurun."
   }
 }

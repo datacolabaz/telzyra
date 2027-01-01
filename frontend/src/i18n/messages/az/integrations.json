@@ -18,10 +18,10 @@
     "beta": "Beta",
     "planned": "Planlaşdırılır"
   },
-  "notice": "Hazırda üçüncü tərəf konnektorlarının heç biri istifadəyə verilməyib. Konnektor təqdim olunana qədər əksər xidmətlərə vebhuklar və HTTP sorğuları vasitəsilə qoşula bilərsiniz.",
+  "notice": "Vebhuklar, HTTP sorğuları, cədvəllər və məlumat anbarı artıq işləyir. Aşağıdakı tətbiq konnektorları hələ sınaqdan keçirilir və bir-bir açılacaq.",
   "universal": {
     "title": "İstənilən API ilə işləyir",
-    "description": "Hələ xüsusi konnektoru olmayan xidmətləri qoşmaq üçün Webhook tətikləyicisindən və HTTP Request əməliyyatından istifadə edin."
+    "description": "Hələ xüsusi konnektoru olmayan xidmətlər üçün Vebhuk tətikləyicisindən və HTTP sorğusu əməliyyatından istifadə edin."
   },
   "request": {
     "title": "Lazım olan tətbiq yoxdur?",

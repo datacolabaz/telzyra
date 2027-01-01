@@ -15,7 +15,7 @@ export default async function FeaturesPage() {
   return (
     <>
       <Section labelledBy="features-page-title" className="!pt-16 sm:!pt-20">
-        <SectionHeader id="features-page-title" eyebrow={t("page.eyebrow")} title={t("page.title")} description={t("page.description")} />
+        <SectionHeader as="h1" id="features-page-title" eyebrow={t("page.eyebrow")} title={t("page.title")} description={t("page.description")} />
         <div className="mt-12">
           <WorkflowPreview />
         </div>

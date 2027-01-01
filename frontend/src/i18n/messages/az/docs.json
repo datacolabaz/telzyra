@@ -1,7 +1,7 @@
 {
   "title": "Sənədlər",
   "intro": "Telzyra-nın necə işlədiyini öyrənin: əsas anlayışlar, iş axınının necə icra olunduğu və hansı komponentlərin mövcud olduğu.",
-  "status": "Telzyra erkən giriş mərhələsindədir. Vizual redaktor və hesablar istifadəyə verilməyə hazırlanır, ona görə bu bələdçi platformanın necə işlədiyini izah edir və yeni imkanlar çıxdıqca genişlənəcək.",
+  "status": "Telzyra erkən giriş mərhələsindədir. İş axını redaktoru, vebhuklar, cədvəllər, HTTP sorğuları, məlumat anbarı və şablonlar açıqdır. Tətbiq konnektorları, komandaya e-poçt və ödənişli planlar (şərtlər və süni intellekt addımları ilə) mərhələlərlə açılır; hazırda nədən istifadə edə biləcəyiniz tətbiqdə göstərilir.",
   "contents": "Bu səhifədə",
   "overview": {
     "h": "Telzyra nədir?",
@@ -12,13 +12,34 @@
   "concepts": {
     "h": "Əsas anlayışlar",
     "items": [
-      { "term": "İş sahəsi", "def": "Komandanızın Telzyra-dakı məkanı. Burada iş axınlarınız, qoşulmalarınız və komanda üzvləriniz saxlanılır." },
-      { "term": "İş axını", "def": "Avtomatik icra olunan addımlar ardıcıllığı. Hər iş axını bir tətikləyici ilə başlayır." },
-      { "term": "Tətikləyici", "def": "İş axınını başladan hadisə: daxil olan vebhuk, cədvəl və ya qoşulmuş tətbiqdəki hadisə." },
-      { "term": "Node", "def": "İş axınında bir addım, məsələn, HTTP sorğusu, şərt və ya süni intellekt addımı. Hər node-un dillər arasında dəyişməyən sabit texniki identifikatoru var." },
-      { "term": "Qoşulma", "def": "Xarici tətbiqə saxlanılmış, şifrələnmiş giriş. Bir dəfə yaradılır və istənilən iş axınında istifadə olunur." },
-      { "term": "İcra", "def": "İş axınının bir dəfə işə salınması: giriş və çıxış məlumatları və hər addım üçün log." },
-      { "term": "Əməliyyat", "def": "Bir icrada bir node-un yerinə yetirilməsi. Plan limitləri aylıq əməliyyat sayı ilə hesablanır." }
+      {
+        "term": "İş sahəsi",
+        "def": "Komandanızın Telzyra-dakı məkanı. Burada iş axınlarınız, qoşulmalarınız və komanda üzvləriniz saxlanılır."
+      },
+      {
+        "term": "İş axını",
+        "def": "Avtomatik icra olunan addımlar ardıcıllığı. Hər iş axını bir tətikləyici ilə başlayır."
+      },
+      {
+        "term": "Tətikləyici",
+        "def": "İş axınını başladan hadisə: daxil olan vebhuk, cədvəl və ya qoşulmuş tətbiqdəki hadisə."
+      },
+      {
+        "term": "Node",
+        "def": "İş axınında bir addım, məsələn, HTTP sorğusu, şərt və ya süni intellekt addımı. Hər node-un dillər arasında dəyişməyən sabit texniki identifikatoru var."
+      },
+      {
+        "term": "Qoşulma",
+        "def": "Xarici tətbiqə saxlanılmış, şifrələnmiş giriş. Bir dəfə yaradılır və istənilən iş axınında istifadə olunur."
+      },
+      {
+        "term": "İcra",
+        "def": "İş axınının bir dəfə işə salınması: giriş və çıxış məlumatları və hər addım üçün log."
+      },
+      {
+        "term": "Əməliyyat",
+        "def": "Bir icrada bir node-un yerinə yetirilməsi. Plan limitləri aylıq əməliyyat sayı ilə hesablanır."
+      }
     ]
   },
   "howItRuns": {
@@ -33,15 +54,17 @@
   "firstWorkflow": {
     "h": "İlk iş axınınızı qurmaq",
     "list": [
-      "İş axını yaradın və tətikləyici seçin, məsələn, Vebhuk və ya Cədvəl.",
-      "Hər addım üçün node əlavə edin və onları lövhədə birləşdirin.",
+      "İş axını yaradın və ya şablondan başlayın, sonra tətikləyici seçin, məsələn, Vebhuk və ya Cədvəl.",
+      "Hər əməliyyat üçün addım əlavə edin. Addımlar yuxarıdan aşağıya icra olunur; şərt sonrakı addımlardan hansının işləyəcəyini müəyyən edir.",
       "Əvvəlki addımların məlumatlarını sonrakıların sahələrinə uyğunlaşdırın.",
-      "Sınaq icrası edin, icra loguna baxın, sonra iş axınını aktivləşdirin."
+      "Sınaq icrası edin, hər addımın nəticəsinə baxın, sonra iş axınını aktivləşdirin."
     ]
   },
   "nodes": {
     "h": "Node-lar üzrə arayış",
-    "p": ["Bunlar əsas komponentlərdir. Texniki identifikator Telzyra-nın iş axını təsvirində saxladığı dəyərdir."],
+    "p": [
+      "Bunlar əsas komponentlərdir. Texniki identifikator Telzyra-nın iş axını təsvirində saxladığı dəyərdir."
+    ],
     "idLabel": "ID"
   },
   "limits": {
@@ -53,6 +76,8 @@
   },
   "help": {
     "h": "Kömək lazımdır?",
-    "p": ["Bizə WhatsApp-da və ya hello@telzyra.com ünvanına e-poçtla yazın. Hər mesajı oxuyuruq."]
+    "p": [
+      "Bizə WhatsApp-da və ya hello@telzyra.com ünvanına e-poçtla yazın. Hər mesajı oxuyuruq."
+    ]
   }
 }

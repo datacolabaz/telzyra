@@ -53,12 +53,15 @@ export function SectionHeader({
   title,
   description,
   align = "left",
+  as: Heading = "h2",
 }: {
   id: string;
   eyebrow?: string;
   title: string;
   description?: string;
   align?: "left" | "center";
+  /** "h1" for the one header that titles the whole page. */
+  as?: "h1" | "h2";
 }) {
   const center = align === "center" ? "mx-auto text-center" : "";
   return (
@@ -66,9 +69,9 @@ export function SectionHeader({
       {eyebrow && (
         <p className="mb-3 text-sm font-medium text-brand-600">{eyebrow}</p>
       )}
-      <h2 id={id} className="text-3xl font-semibold tracking-[-0.025em] text-ink-950 sm:text-4xl text-balance">
+      <Heading id={id} className="text-3xl font-semibold tracking-[-0.025em] text-ink-950 sm:text-4xl text-balance">
         {title}
-      </h2>
+      </Heading>
       {description && <p className="mt-4 text-[17px] leading-relaxed text-ink-500 text-pretty">{description}</p>}
     </div>
   );
@@ -92,9 +95,9 @@ export function Badge({ children, tone = "neutral" }: { children: ReactNode; ton
   );
 }
 
-export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
+export function Card({ children, className = "", testId }: { children: ReactNode; className?: string; testId?: string }) {
   return (
-    <div className={`rounded-[var(--radius-card)] border border-ink-100 bg-white p-6 shadow-[var(--shadow-card)] ${className}`}>
+    <div data-testid={testId} className={`rounded-[var(--radius-card)] border border-ink-100 bg-white p-6 shadow-[var(--shadow-card)] ${className}`}>
       {children}
     </div>
   );

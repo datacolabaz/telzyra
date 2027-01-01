@@ -39,5 +39,25 @@
   "dashboard": {
     "title": "Панель управления",
     "description": "Ваше рабочее пространство Telzyra."
+  },
+  "dataDeletion": {
+    "title": "Удаление данных",
+    "description": "Как удалить данные, которые Telzyra хранит из Facebook, Instagram и других подключённых приложений, и как проверить запрос на удаление."
+  },
+  "forgotPassword": {
+    "title": "Сброс пароля",
+    "description": "Сброс пароля · Telzyra"
+  },
+  "resetPassword": {
+    "title": "Новый пароль",
+    "description": "Новый пароль · Telzyra"
+  },
+  "verifyEmail": {
+    "title": "Подтверждение почты",
+    "description": "Подтверждение почты · Telzyra"
+  },
+  "pay": {
+    "title": "Оплата",
+    "description": "Оплата · Telzyra"
   }
 }

@@ -1,7 +1,7 @@
 {
   "title": "Dokümantasyon",
   "intro": "Telzyra'nın nasıl çalıştığını öğrenin: temel kavramlar, bir iş akışının nasıl çalıştığı ve hangi yapı taşlarının mevcut olduğu.",
-  "status": "Telzyra erken erişim aşamasındadır. Görsel düzenleyici ve hesaplar kullanıma açılmak üzere hazırlanıyor; bu rehber platformun nasıl çalıştığını anlatır ve yeni özellikler yayınlandıkça genişleyecektir.",
+  "status": "Telzyra erken erişim aşamasındadır. İş akışı düzenleyicisi, webhook’lar, zamanlamalar, HTTP istekleri, veri deposu ve şablonlar açık. Uygulama bağlayıcıları, ekip e-postaları ve ücretli planlar (koşullar ve yapay zekâ adımlarıyla) adım adım açılıyor; şu anda neleri kullanabileceğinizi uygulamada görürsünüz.",
   "contents": "Bu sayfada",
   "overview": {
     "h": "Telzyra nedir?",
@@ -12,13 +12,34 @@
   "concepts": {
     "h": "Temel kavramlar",
     "items": [
-      { "term": "Çalışma alanı", "def": "Ekibinizin Telzyra'daki alanı. İş akışlarınızı, bağlantılarınızı ve üyelerinizi barındırır." },
-      { "term": "İş akışı", "def": "Otomatik olarak çalışan bir adımlar dizisi. Her iş akışı tek bir tetikleyiciyle başlar." },
-      { "term": "Tetikleyici", "def": "Bir iş akışını başlatan olay: gelen bir webhook, bir zamanlama veya bağlı bir uygulamadaki olay." },
-      { "term": "Düğüm", "def": "İş akışındaki tek bir adım; örneğin bir HTTP isteği, bir koşul veya bir yapay zekâ adımı. Her düğümün diller arasında değişmeyen sabit bir teknik kimliği vardır." },
-      { "term": "Bağlantı", "def": "Harici bir uygulamaya kaydedilmiş, şifrelenmiş erişim. Bir kez oluşturulur ve her iş akışında yeniden kullanılır." },
-      { "term": "Çalıştırma", "def": "Bir iş akışının tek bir çalışması; girdisi, çıktısı ve her adım için bir kaydıyla birlikte." },
-      { "term": "İşlem", "def": "Bir çalıştırmada tek bir düğümün yürütülmesi. Plan limitleri aylık işlem sayısıyla hesaplanır." }
+      {
+        "term": "Çalışma alanı",
+        "def": "Ekibinizin Telzyra'daki alanı. İş akışlarınızı, bağlantılarınızı ve üyelerinizi barındırır."
+      },
+      {
+        "term": "İş akışı",
+        "def": "Otomatik olarak çalışan bir adımlar dizisi. Her iş akışı tek bir tetikleyiciyle başlar."
+      },
+      {
+        "term": "Tetikleyici",
+        "def": "Bir iş akışını başlatan olay: gelen bir webhook, bir zamanlama veya bağlı bir uygulamadaki olay."
+      },
+      {
+        "term": "Düğüm",
+        "def": "İş akışındaki tek bir adım; örneğin bir HTTP isteği, bir koşul veya bir yapay zekâ adımı. Her düğümün diller arasında değişmeyen sabit bir teknik kimliği vardır."
+      },
+      {
+        "term": "Bağlantı",
+        "def": "Harici bir uygulamaya kaydedilmiş, şifrelenmiş erişim. Bir kez oluşturulur ve her iş akışında yeniden kullanılır."
+      },
+      {
+        "term": "Çalıştırma",
+        "def": "Bir iş akışının tek bir çalışması; girdisi, çıktısı ve her adım için bir kaydıyla birlikte."
+      },
+      {
+        "term": "İşlem",
+        "def": "Bir çalıştırmada tek bir düğümün yürütülmesi. Plan limitleri aylık işlem sayısıyla hesaplanır."
+      }
     ]
   },
   "howItRuns": {
@@ -33,15 +54,17 @@
   "firstWorkflow": {
     "h": "İlk iş akışınızı oluşturma",
     "list": [
-      "Bir iş akışı oluşturun ve bir tetikleyici seçin; örneğin Webhook veya Zamanlama.",
-      "Her adım için düğümler ekleyin ve bunları tuval üzerinde birbirine bağlayın.",
+      "Bir iş akışı oluşturun veya bir şablondan başlayın ve bir tetikleyici seçin; örneğin Webhook veya Zamanlama.",
+      "Her işlem için bir adım ekleyin. Adımlar yukarıdan aşağıya çalışır; koşul, sonraki adımlardan hangilerinin çalışacağını belirler.",
       "Önceki adımlardaki verileri sonraki adımların alanlarıyla eşleştirin.",
-      "Bir test çalıştırması yapın, çalıştırma kaydını kontrol edin ve ardından iş akışını etkinleştirin."
+      "Bir test çalıştırması yapın, her adımın sonucunu kontrol edin ve ardından iş akışını etkinleştirin."
     ]
   },
   "nodes": {
     "h": "Düğüm başvurusu",
-    "p": ["Bunlar temel yapı taşlarıdır. Teknik kimlik, Telzyra'nın iş akışı tanımınızda sakladığı değerdir."],
+    "p": [
+      "Bunlar temel yapı taşlarıdır. Teknik kimlik, Telzyra'nın iş akışı tanımınızda sakladığı değerdir."
+    ],
     "idLabel": "ID"
   },
   "limits": {
@@ -53,6 +76,8 @@
   },
   "help": {
     "h": "Yardıma mı ihtiyacınız var?",
-    "p": ["Bize WhatsApp'tan veya hello@telzyra.com adresinden e-postayla yazın. Her mesajı okuyoruz."]
+    "p": [
+      "Bize WhatsApp'tan veya hello@telzyra.com adresinden e-postayla yazın. Her mesajı okuyoruz."
+    ]
   }
 }

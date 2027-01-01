@@ -17,31 +17,60 @@ datasource db {
 // ───────────────────────────── Identity & tenancy ─────────────────────────────
 
 model User {
-  id              String    @id @default(uuid(7)) @db.Uuid
-  email           String    @unique // stored lowercased
-  name            String
-  passwordHash    String
-  locale          String    @default("en")
-  emailVerifiedAt DateTime?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  email              String    @unique // stored lowercased
+  name               String
+  /// Null for accounts that only sign in with Google (no password set).
+  passwordHash       String?
+  locale             String    @default("en")
+  emailVerifiedAt    DateTime?
+  /// Product e-mails (failed workflows, plan limits). Security e-mails are always sent.
+  emailNotifications Boolean   @default(true)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
-  memberships Membership[]
-  sessions    Session[]
+  memberships   Membership[]
+  sessions      Session[]
+  identities    UserIdentity[]
+  tokens        AuthToken[]
+  notifications Notification[]
 
   @@map("users")
+}
+
+/// External sign-in identities (e.g. Google). `subject` is the provider's stable user id.
+model UserIdentity {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider  String
+  subject   String
+  email     String
+  createdAt DateTime @default(now())
+
+  @@unique([provider, subject])
+  @@index([userId])
+  @@map("user_identities")
 }
 
 model Workspace {
   id        String   @id @default(uuid(7)) @db.Uuid
   name      String
   slug      String   @unique
+  /// Plan id from src/plans.ts. Changed only by verified billing webhooks.
+  plan      String   @default("free")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   memberships   Membership[]
   connections   Connection[]
   subscriptions WebhookSubscription[]
+  workflows     Workflow[]
+  billing       BillingAccount?
+  invitations   Invitation[]
+  notifications Notification[]
+  usage         UsageCounter[]
+  records       DataRecord[]
 
   @@map("workspaces")
 }
@@ -85,6 +114,120 @@ model Session {
 
   @@index([userId])
   @@map("sessions")
+}
+
+enum AuthTokenPurpose {
+  PASSWORD_RESET
+  EMAIL_VERIFY
+}
+
+/// Single-use e-mail links. Only the SHA-256 of the token is stored.
+model AuthToken {
+  id        String           @id @default(uuid(7)) @db.Uuid
+  userId    String           @db.Uuid
+  purpose   AuthTokenPurpose
+  tokenHash String           @unique
+  /// Address the link was sent to; a verification link only verifies this address.
+  email     String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
+  @@index([expiresAt])
+  @@map("auth_tokens")
+}
+
+/// Pending team invitations. Accepted by a signed-in user whose verified e-mail address matches.
+model Invitation {
+  id          String         @id @default(uuid(7)) @db.Uuid
+  workspaceId String         @db.Uuid
+  email       String
+  role        MembershipRole @default(MEMBER)
+  invitedById String         @db.Uuid
+  expiresAt   DateTime
+  createdAt   DateTime       @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, email])
+  @@map("invitations")
+}
+
+/// In-app notifications, one row per recipient. `data` fills the localized text in the web app.
+model Notification {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  workspaceId String    @db.Uuid
+  userId      String    @db.Uuid
+  /// e.g. "workflow.failed", "usage.limit", "connection.expired", "billing.past_due"
+  type        String
+  data        Json      @default("{}")
+  readAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, workspaceId, createdAt])
+  @@index([createdAt])
+  @@map("notifications")
+}
+
+// ───────────────────────────── Billing & usage ─────────────────────────────
+
+/// Subscription state mirrored from the payment provider. No card data is ever stored.
+model BillingAccount {
+  workspaceId       String    @id @db.Uuid
+  provider          String
+  customerId        String?
+  subscriptionId    String?   @unique
+  /// Provider status: active, trialing, past_due, paused, canceled
+  status            String
+  plan              String
+  interval          String?
+  currency          String?
+  currentPeriodEnd  DateTime?
+  cancelAtPeriodEnd Boolean   @default(false)
+  /// Time of the newest event applied; older (out-of-order) events are ignored.
+  lastEventAt       DateTime
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@map("billing_accounts")
+}
+
+/// Operations used per calendar month (UTC), counted atomically before each step runs.
+model UsageCounter {
+  workspaceId String @db.Uuid
+  /// "2027-01"
+  period      String
+  operations  Int    @default(0)
+  aiSteps     Int    @default(0)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@id([workspaceId, period])
+  @@map("usage_counters")
+}
+
+/// Records written by the "Data Store" workflow step.
+model DataRecord {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  workspaceId String   @db.Uuid
+  collection  String
+  key         String
+  value       Json
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, collection, key])
+  @@map("data_records")
 }
 
 model AuditLog {
@@ -174,6 +317,8 @@ model OAuthState {
   userId       String    @db.Uuid
   workspaceId  String    @db.Uuid
   sessionId    String    @db.Uuid
+  /// Set when re-authorizing an existing connection.
+  connectionId String?   @db.Uuid
   /// Encrypted PKCE code_verifier (when the provider supports PKCE).
   codeVerifier String?
   redirectPath String
@@ -203,6 +348,8 @@ model WebhookSubscription {
   endpointToken String             @unique
   /// Encrypted signing secret, when the provider issues one per subscription.
   signingSecret String?
+  /// Public base URL the subscription was registered with; re-registered when it changes (e.g. new tunnel).
+  callbackBase  String?
   status        SubscriptionStatus @default(ACTIVE)
   createdAt     DateTime           @default(now())
   updatedAt     DateTime           @updatedAt
@@ -231,6 +378,8 @@ model WebhookEvent {
   workspaceId    String?            @db.Uuid
   connectionId   String?            @db.Uuid
   subscriptionId String?            @db.Uuid
+  /// Provider account (Slack team, HubSpot portal, Notion workspace) for app-level webhooks.
+  accountId      String?
   eventType      String?
   payload        Json
   status         WebhookEventStatus @default(RECEIVED)
@@ -241,7 +390,135 @@ model WebhookEvent {
   processedAt    DateTime?
 
   @@unique([provider, dedupeKey])
+  @@index([receivedAt])
   @@index([status, nextAttemptAt])
   @@index([workspaceId, receivedAt])
   @@map("webhook_events")
+}
+
+// ───────────────────────────── Workflows ─────────────────────────────
+
+enum WorkflowStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+}
+
+enum ExecutionStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+model Workflow {
+  id                  String         @id @default(uuid(7)) @db.Uuid
+  workspaceId         String         @db.Uuid
+  name                String
+  status              WorkflowStatus @default(DRAFT)
+  /// { trigger: { connector, trigger, connectionId, config }, steps: [{ id, connector, action, connectionId, input }] }
+  definition          Json
+  /// Denormalized trigger fields for fast dispatch of incoming events.
+  triggerConnector    String?
+  triggerKey          String?
+  triggerConnectionId String?        @db.Uuid
+  createdById         String         @db.Uuid
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  workspace    Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  executions   WorkflowExecution[]
+  triggerState TriggerState?
+  hook         WorkflowHook?
+
+  @@index([workspaceId])
+  @@index([triggerConnectionId, triggerKey, status])
+  @@map("workflows")
+}
+
+model WorkflowExecution {
+  id             String          @id @default(uuid(7)) @db.Uuid
+  workspaceId    String          @db.Uuid
+  workflowId     String          @db.Uuid
+  status         ExecutionStatus @default(QUEUED)
+  /// "manual" | "test" | "webhook" | "poll" | "schedule" | "retry"
+  source         String
+  /// Provider event id that started this run; unique per workflow so an event never runs twice.
+  triggerEventId String?
+  triggerData    Json
+  /// [{ stepId, connector, action, status, output?, error?, startedAt, durationMs }]
+  steps          Json            @default("[]")
+  error          String?
+  startedAt      DateTime?
+  finishedAt     DateTime?
+  createdAt      DateTime        @default(now())
+
+  workflow Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+
+  @@unique([workflowId, triggerEventId])
+  @@index([createdAt])
+  @@index([workflowId, createdAt])
+  @@index([workspaceId, createdAt])
+  @@map("workflow_executions")
+}
+
+/// Persistent checkpoint for polling triggers (Google Sheets, Gmail, Notion fallback).
+model TriggerState {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  workflowId   String    @unique @db.Uuid
+  cursor       Json?
+  lastPolledAt DateTime?
+  /// Schedule trigger: next planned run (UTC).
+  nextRunAt    DateTime?
+  lastError    String?
+  updatedAt    DateTime  @updatedAt
+
+  workflow Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+
+  @@index([nextRunAt])
+  @@map("trigger_states")
+}
+
+/// Circuit-breaker state shared by all API/worker instances (key = "<connector>:<connection>").
+model CircuitBreakerState {
+  key       String    @id
+  failures  Int       @default(0)
+  openedAt  DateTime?
+  probeAt   DateTime?
+  updatedAt DateTime  @default(now()) @updatedAt
+
+  @@map("circuit_breakers")
+}
+
+/// Inbound "Webhook" trigger: one secret URL per workflow (POST /webhooks/hook/<token>).
+/// The token is looked up by its SHA-256; the encrypted copy is only used to show the URL to the owner.
+model WorkflowHook {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  workflowId  String    @unique @db.Uuid
+  workspaceId String    @db.Uuid
+  tokenHash   String    @unique
+  tokenEnc    String
+  createdAt   DateTime  @default(now())
+  rotatedAt   DateTime?
+
+  workflow Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@map("workflow_hooks")
+}
+
+/// Platform-initiated data deletion requests (Meta "Data Deletion Request Callback").
+/// Stores only a hash of the provider's user id; the confirmation code is shown to the user.
+model DataDeletionRequest {
+  id                  String    @id @default(uuid(7)) @db.Uuid
+  confirmationCode    String    @unique
+  provider            String
+  subjectHash         String
+  connectionsAffected Int       @default(0)
+  status              String    @default("RECEIVED")
+  createdAt           DateTime  @default(now())
+  completedAt         DateTime?
+
+  @@index([subjectHash])
+  @@map("data_deletion_requests")
 }

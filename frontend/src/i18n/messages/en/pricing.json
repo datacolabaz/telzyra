@@ -54,7 +54,8 @@
     "schedule": "Runs as often as every {count} min",
     "history": "{count}-day execution history",
     "members": "{count} team members",
-    "member": "1 team member"
+    "member": "1 team member",
+    "aiSteps": "{count} AI steps / month"
   },
   "features": {
     "webhooks": "Webhooks and HTTP requests",
@@ -63,5 +64,5 @@
     "teamRoles": "Team roles and permissions",
     "prioritySupport": "Priority support"
   },
-  "footnote": "Prices exclude applicable taxes. Plan limits may be updated before general availability."
+  "footnote": "Telzyra is in early access and paid plans are not on sale yet; every account starts on the free plan. Conditions and AI steps open together with the paid plans. Prices exclude applicable taxes, and plan limits may change before paid plans go on sale."
 }

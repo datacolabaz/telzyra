@@ -39,5 +39,25 @@
   "dashboard": {
     "title": "İdarə paneli",
     "description": "Telzyra iş sahəniz."
+  },
+  "dataDeletion": {
+    "title": "Məlumatların silinməsi",
+    "description": "Telzyra-nın Facebook, Instagram və digər qoşulmuş tətbiqlərdən saxladığı məlumatları necə silmək və silmə sorğusunu necə yoxlamaq."
+  },
+  "forgotPassword": {
+    "title": "Şifrənin bərpası",
+    "description": "Şifrənin bərpası · Telzyra"
+  },
+  "resetPassword": {
+    "title": "Yeni şifrə",
+    "description": "Yeni şifrə · Telzyra"
+  },
+  "verifyEmail": {
+    "title": "E-poçtun təsdiqi",
+    "description": "E-poçtun təsdiqi · Telzyra"
+  },
+  "pay": {
+    "title": "Ödəniş",
+    "description": "Ödəniş · Telzyra"
   }
 }

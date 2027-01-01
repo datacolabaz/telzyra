@@ -3,7 +3,7 @@
   "contents": "İçindekiler",
   "privacy": {
     "title": "Gizlilik Politikası",
-    "intro": "Bu Gizlilik Politikası, Telzyra'nın hangi bilgileri topladığını, bunları neden topladığını ve hangi haklara sahip olduğunuzu açıklar. Telzyra şu anda erken erişim aşamasındadır: web sitesi yayında, kullanıcı hesapları ise henüz açılmadı. Hesaplar kullanıma açılmadan önce bu politikayı güncelleyeceğiz.",
+    "intro": "Bu Gizlilik Politikası, Telzyra’nın hangi bilgileri topladığını, bunun nedenini ve haklarınızı açıklar. Telzyra şu anda erken erişim aşamasındadır: hesap oluşturabilir, iş akışları kurabilir ve çalıştırabilirsiniz. Uygulama bağlantıları, yapay zekâ adımları ve ücretli planlar adım adım açılıyor; aşağıda bunlarla ilgili bölümler, bu özellikleri kullanabildiğiniz andan itibaren geçerlidir.",
     "sections": [
       {
         "h": "1. Biz kimiz",
@@ -13,7 +13,9 @@
       },
       {
         "h": "2. Şu anda topladığımız bilgiler",
-        "p": ["Hesaplar henüz açılmadığı için yalnızca aşağıdakileri işliyoruz:"],
+        "p": [
+          "Web sitesini ziyaret ettiğinizde veya bize yazdığınızda aşağıdakileri işliyoruz:"
+        ],
         "list": [
           "Tercih çerezleri: TELZYRA_LOCALE seçtiğiniz dili, TELZYRA_CURRENCY ise fiyatlar için seçtiğiniz para birimini saklar. Her ikisi de en fazla 12 ay tutulur ve yalnızca seçiminizi hatırlamak için kullanılır.",
           "Teknik kayıtlar: Siteyi ziyaret ettiğinizde barındırma sağlayıcımız IP adresinizi, tarayıcı türünüzü, istenen sayfayı ve zamanı otomatik olarak kaydeder. Bu kayıtları yalnızca hizmeti çalıştırmak ve korumak için kullanırız.",
@@ -29,63 +31,91 @@
         ]
       },
       {
-        "h": "4. Hesaplar açıldığında toplayacağımız bilgiler",
-        "p": ["Bir Telzyra hesabı oluşturduğunuzda şunları işleyeceğiz:"],
+        "h": "4. Hesabınız olduğunda işlediğimiz bilgiler",
+        "p": [
+          "Telzyra hesabı oluşturduğunuzda aşağıdaki verileri işleriz:"
+        ],
         "list": [
           "Hesap bilgileri: adınız, e-posta adresiniz ve şifreniz (yalnızca karma (hash) olarak saklanır).",
-          "Çalışma alanı bilgileri: oluşturduğunuz iş akışları, ayarlar ve davet ettiğiniz ekip üyeleri.",
+          "Oturum bilgileri: zorunlu bir çerez (tz_session) oturumunuzu 30 güne kadar açık tutar. Güvenlik için her girişin IP adresini ve tarayıcı türünü kaydederiz.",
+          "Çalışma alanı verileri: kurduğunuz iş akışları, bunların veri deposuna kaydettiği kayıtlar, ayarlar, üyelerin ve davet ettiğiniz kişilerin adı ve e-posta adresi.",
           "Bağlantı kimlik bilgileri: bağladığınız uygulamaların erişim anahtarları, şifrelenmiş olarak saklanır.",
           "Çalıştırma verileri: iş akışı çalıştırmalarınızın girdileri, çıktıları ve kayıtları, planınızda belirtilen süre boyunca saklanır.",
-          "Fatura bilgileri: plan ve ödeme durumu. Kart bilgileri ödeme sağlayıcımız tarafından işlenir ve Telzyra tarafından asla saklanmaz."
+          "Yapay zekâ adımları: iş akışında böyle bir adım varsa, ilettiğiniz metin sonucun üretilmesi için yapay zekâ sağlayıcımıza gönderilir. Telzyra bu metni model eğitmek için kullanmaz.",
+          "Fatura bilgileri: plan ve ödeme durumu. Kart bilgileri ödeme sağlayıcımız tarafından işlenir ve Telzyra tarafından asla saklanmaz.",
+          "Gönderdiğimiz e-postalar: hesap e-postaları (doğrulama, şifre sıfırlama, davetler) ve başarısız iş akışları veya sınırlarla ilgili uyarılar. Uyarıları Ayarlar’dan kapatabilirsiniz."
         ]
       },
       {
-        "h": "5. Bilgileri nasıl ve neden kullanıyoruz",
+        "h": "5. Bağlı uygulamalar (entegrasyonlar)",
+        "p": [
+          "Google Sheets, Gmail, Slack, Notion, Telegram, Facebook Pages veya Instagram gibi bir uygulamayı bağladığınızda Telzyra'ya o sağlayıcının kendi giriş sayfası üzerinden yetki verirsiniz. Yalnızca kullandığınız özelliklerin gerektirdiği izinleri isteriz ve bağlı hesabı yalnızca oluşturduğunuz iş akışlarını ve başlattığınız işlemleri çalıştırmak için kullanırız."
+        ],
+        "list": [
+          "Ne saklıyoruz: sağlayıcının verdiği erişim belirteçleri (şifrelenmiş olarak), hesabın tanımlayıcısı ve görünen adı (örneğin sayfanızın veya çalışma alanınızın adı) ve verdiğiniz izinler. Bağlı uygulamanın şifresini asla görmeyiz ve saklamayız.",
+          "Neyi işliyoruz: bir iş akışının talimatınızla okuduğu veya yazdığı içerik; örneğin bir mesaj, tablo satırı, sayfa gönderisi veya Instagram görseli ve açıklaması. Yalnızca yürütme kaydında, \"Verileri ne kadar süre saklıyoruz\" bölümünde belirtilen süre boyunca tutulur.",
+          "Ne yapmıyoruz: bağlı uygulamalardan gelen verileri satmayız, reklam için veya yapay zekâ modellerini eğitmek için kullanmayız. Telzyra çalışanları bu verileri okumaz; izniniz, güvenlik incelemesi veya yasal zorunluluk hariç.",
+          "Google: Telzyra'nın Google API'lerinden aldığı bilgileri kullanması ve aktarması, Limited Use gereklilikleri dahil Google API Services User Data Policy'ye uygundur.",
+          "Meta (Facebook ve Instagram): verdiğiniz Pages ve Instagram izinlerini yalnızca sayfalarınızı ve Instagram profesyonel hesaplarınızı listelemek, ayarladığınız gönderileri yayınlamak veya zamanlamak ve durumlarını göstermek için kullanırız. Kişisel Facebook profilinize adınız ve uygulamaya özel kimliğiniz dışında erişmeyiz.",
+          "Bağlantıyı kesme ve silme: herhangi bir uygulamanın bağlantısını Entegrasyonlar bölümünden kesebilirsiniz; sağlayıcı izin veriyorsa erişimimizi iptal eder ve saklanan belirteçleri sileriz. Telzyra'yı Facebook ayarlarınızdan da kaldırabilirsiniz; bu durumda o hesap için tuttuğumuz belirteçleri ve tanımlayıcıları siler ve size bir onay kodu veririz. Ayrıntılar: telzyra.com/data-deletion."
+        ]
+      },
+      {
+        "h": "6. Bilgileri nasıl ve neden kullanıyoruz",
         "p": [
           "Bilgileri hizmeti sunmak ve güvenliğini sağlamak, taleplerinize yanıt vermek, ürünü geliştirmek ve yasal yükümlülükleri yerine getirmek için kullanırız. Duruma göre sizinle yapılan sözleşmenin ifasına, güvenli ve güvenilir bir hizmet sunma konusundaki meşru menfaatimize, onayınıza veya yasal gerekliliklere dayanırız."
         ]
       },
       {
-        "h": "6. Hizmet sağlayıcılar",
-        "p": ["Verileri yalnızca Telzyra'yı çalıştırmamıza yardımcı olan sağlayıcılarla paylaşırız:"],
+        "h": "7. Hizmet sağlayıcılar",
+        "p": [
+          "Verileri yalnızca Telzyra'yı çalıştırmamıza yardımcı olan sağlayıcılarla paylaşırız:"
+        ],
         "list": [
           "Railway: uygulama barındırma (sunucular ABD'de bulunur).",
+          "Resend: hesap ve bildirim e-postalarının gönderilmesi.",
+          "Anthropic: yapay zekâ adımlarının işlenmesi, yalnızca iş akışında böyle bir adım varsa.",
+          "Paddle: ücretli planların satışı, ödemeler, faturalar ve vergiler, yalnızca plan satın aldığınızda.",
           "Namecheap: alan adı ve e-posta yönlendirme.",
           "WhatsApp (Meta): yalnızca bizimle orada iletişime geçmeyi seçerseniz."
         ],
-        "after": "Ödeme ve e-posta gönderim hizmetleri gibi ek sağlayıcıları kullanmaya başlamadan önce burada listeleyeceğiz."
+        "after": "Yeni sağlayıcıları kullanmaya başlamadan önce burada belirteceğiz."
       },
       {
-        "h": "7. Uluslararası aktarımlar",
+        "h": "8. Uluslararası aktarımlar",
         "p": [
           "Barındırma sağlayıcımız verileri Azerbaycan, Türkiye ve Avrupa Birliği dışında saklar. Gerekli olduğu durumlarda bu aktarımlar için uygun güvencelere dayanırız."
         ]
       },
       {
-        "h": "8. Verileri ne kadar süre saklıyoruz",
+        "h": "9. Verileri ne kadar süre saklıyoruz",
         "p": [
-          "Tercih çerezlerinin süresi 12 ay sonra dolar. Teknik kayıtlar güvenlik amacıyla sınırlı bir süre saklanır. Mesajlar talebinizi karşılamak için gerektiği sürece saklanır. Hesap ve iş akışı verileri hesabınız aktif olduğu sürece saklanacak ve yasa daha uzun süre saklamamızı gerektirmedikçe hesabınızı kapattıktan sonra silinecektir."
+          "Tercih çerezleri 12 ay sonra sona erer. Teknik kayıtlar güvenlik amacıyla sınırlı süre saklanır. Mesajlar talebinizi yanıtlamak için gereken süre boyunca saklanır. Çalıştırma geçmişi, planınızda belirtilen sürenin sonunda otomatik silinir (fiyatlandırma sayfasına bakın). Hesap ve iş akışı verileri hesabınız etkin olduğu sürece saklanır. Hesabınızı Ayarlar’dan kendiniz silebilirsiniz; yasa belirli verilerin daha uzun saklanmasını gerektirmedikçe hesap ve tek üyesi olduğunuz çalışma alanı hemen silinir. Yedek kopyalar kendi süreleri dolunca silinir."
         ]
       },
       {
-        "h": "9. Haklarınız",
+        "h": "10. Haklarınız",
         "p": [
           "Yaşadığınız yere bağlı olarak kişisel verilerinize erişme, bunları düzeltme veya silme, işlenmesine itiraz etme veya işlemeyi kısıtlama ve verilerinizin bir kopyasını alma hakkına sahip olabilirsiniz. Bu haklarınızı kullanmak için hello@telzyra.com adresine yazın. Ayrıca ülkenizdeki veri koruma otoritesine şikâyette bulunabilirsiniz."
         ]
       },
       {
-        "h": "10. Çocuklar",
-        "p": ["Telzyra 16 yaşından küçükler için tasarlanmamıştır ve bu kişilerin kişisel verilerini bilerek toplamayız."]
-      },
-      {
-        "h": "11. Bu politikadaki değişiklikler",
+        "h": "11. Çocuklar",
         "p": [
-          "Telzyra geliştikçe, özellikle hesaplar ve ödemeler kullanıma açılmadan önce bu politikayı güncelleyeceğiz. En üstteki tarih her zaman en güncel sürümü gösterir."
+          "Telzyra 16 yaşından küçükler için tasarlanmamıştır ve bu kişilerin kişisel verilerini bilerek toplamayız."
         ]
       },
       {
-        "h": "12. İletişim",
-        "p": ["E-posta: hello@telzyra.com. Ayrıca her sayfanın altındaki bağlantı üzerinden bize WhatsApp'tan yazabilirsiniz."]
+        "h": "12. Bu politikadaki değişiklikler",
+        "p": [
+          "Telzyra geliştikçe bu politikayı güncelleyeceğiz. Üstteki tarih her zaman son sürümü gösterir."
+        ]
+      },
+      {
+        "h": "13. İletişim",
+        "p": [
+          "E-posta: hello@telzyra.com. Ayrıca her sayfanın altındaki bağlantı üzerinden bize WhatsApp'tan yazabilirsiniz."
+        ]
       }
     ]
   },
@@ -102,12 +132,14 @@
       {
         "h": "2. Hesaplar",
         "p": [
-          "Platformu kullanmak için bir hesabınız olması gerekecek. Doğru bilgi vermeniz, şifrenizi güvende tutmanız ve en az 16 yaşında olmanız gerekir. Telzyra'yı bir kuruluş adına kullanıyorsanız, bu Koşulları o kuruluş adına kabul etmeye yetkili olduğunuzu onaylarsınız. Hesabınızdaki işlemlerden siz sorumlusunuz."
+          "Platformu kullanmak için bir hesabınız olması gerekir. Doğru bilgi vermeniz, şifrenizi güvende tutmanız ve en az 16 yaşında olmanız gerekir. Telzyra'yı bir kuruluş adına kullanıyorsanız, bu Koşulları o kuruluş adına kabul etmeye yetkili olduğunuzu onaylarsınız. Hesabınızdaki işlemlerden siz sorumlusunuz."
         ]
       },
       {
         "h": "3. Kabul edilebilir kullanım",
-        "p": ["Telzyra'yı aşağıdakiler için kullanmayacağınızı kabul edersiniz:"],
+        "p": [
+          "Telzyra'yı aşağıdakiler için kullanmayacağınızı kabul edersiniz:"
+        ],
         "list": [
           "herhangi bir yasayı veya başkalarının haklarını ihlal etmek;",
           "spam veya istenmeyen mesajlar göndermek;",
@@ -132,7 +164,7 @@
       {
         "h": "6. Planlar ve ödemeler",
         "p": [
-          "Ücretli planlar, seçilen aylık veya yıllık dönem için ödeme sırasında gösterilen para biriminde peşin olarak faturalandırılır. Fiyatlara geçerli vergiler dahil değildir. Plan limitleri fiyatlandırma sayfasında açıklanmıştır. Planınızın fiyatı değişirse, değişiklik yürürlüğe girmeden önce sizi bilgilendiririz. Planınızı dilediğiniz zaman değiştirebilir veya iptal edebilirsiniz; iptal, mevcut fatura döneminin sonunda geçerli olur. İadeler yasanın gerektirdiği durumlarda yapılır."
+          "Ücretli planlar, seçilen aylık veya yıllık dönem için ödeme sırasında gösterilen para biriminde peşin olarak faturalandırılır. Fiyatlara geçerli vergiler dahil değildir. Plan limitleri fiyatlandırma sayfasında açıklanmıştır. Planınızın fiyatı değişirse, değişiklik yürürlüğe girmeden önce sizi bilgilendiririz. Planınızı dilediğiniz zaman değiştirebilir veya iptal edebilirsiniz; iptal, mevcut fatura döneminin sonunda geçerli olur. İadeler yasanın gerektirdiği durumlarda yapılır. Ücretli planları, kayıtlı satıcı (merchant of record) olarak hareket eden iş ortağımız Paddle.com satar; ödeme, fatura ve vergileri de o yönetir. Paddle kendi koşullarını ödeme sırasında gösterir. Plan değişikliği hemen geçerli olur, fiyat farkı tahsil edilir veya hesabınıza yazılır."
         ]
       },
       {
@@ -173,8 +205,45 @@
       },
       {
         "h": "13. İletişim",
-        "p": ["Bu Koşullarla ilgili sorularınız için: hello@telzyra.com."]
+        "p": [
+          "Bu Koşullarla ilgili sorularınız için: hello@telzyra.com."
+        ]
       }
     ]
+  },
+  "dataDeletion": {
+    "title": "Veri Silme",
+    "intro": "Telzyra'nın Facebook, Instagram ve diğer bağlı uygulamalardan tuttuğu verileri istediğiniz zaman silebilirsiniz. Bu verilerin silinmesi, bağlantıyı kullanan iş akışlarını durdurur.",
+    "sections": [
+      {
+        "h": "1. Telzyra'da bağlantıyı kesin",
+        "p": [
+          "Entegrasyonlar → Bağlantılarım bölümünü açın ve uygulamanın yanındaki Bağlantıyı kes seçeneğini seçin. Telzyra sağlayıcı izin veriyorsa erişimini iptal eder ve saklanan erişim belirteçlerini hemen siler. Bağlantıyı kullanan iş akışları duraklatılır."
+        ]
+      },
+      {
+        "h": "2. Telzyra'yı Facebook veya Instagram'dan kaldırın",
+        "list": [
+          "Facebook: Ayarlar ve gizlilik → Ayarlar → İş entegrasyonları (veya Uygulamalar ve web siteleri) → Telzyra → Kaldır; sorulduğunda verilerin silinmesini seçin.",
+          "Instagram: Ayarlar → Web sitesi izinleri → Uygulamalar ve web siteleri → Telzyra → Kaldır.",
+          "Ardından Meta bize bir silme talebi gönderir. O hesap için tuttuğumuz erişim belirteçlerini, hesap tanımlayıcılarını ve adları siler ve aşağıdan kontrol edebileceğiniz bir onay kodu veririz."
+        ]
+      },
+      {
+        "h": "3. Her şeyi silin",
+        "p": [
+          "Telzyra hesabınızı ve tüm çalışma alanı verilerini Ayarlar → Hesabı sil bölümünden kendiniz silebilirsiniz. Giriş yapamıyorsanız veya sorunuz varsa hesabınızın adresinden hello@telzyra.com’a yazın. 30 gün içinde onaylarız."
+        ]
+      }
+    ],
+    "status": {
+      "heading": "Bir silme talebini kontrol edin",
+      "label": "Onay kodu",
+      "check": "Durumu kontrol et",
+      "COMPLETED": "{date} tarihinde tamamlandı. Bu hesap için tuttuğumuz veriler silindi.",
+      "RECEIVED": "{date} tarihinde alındı, işleniyor.",
+      "notFound": "Bu kodla bir talep bulunamadı. Kodu kontrol edip tekrar deneyin.",
+      "error": "Durum şu anda kontrol edilemedi. Lütfen daha sonra tekrar deneyin."
+    }
   }
 }

@@ -1,0 +1,72 @@
+import { env } from "../config/env.js";
+import { LOCALES, type Locale } from "../auth/locales.js";
+
+/** Transactional e-mail texts. Every link opens the web app in the recipient's language. */
+type Copy = { subject: string; body: string; button?: string; note?: string };
+
+const COPY = {
+  verify: {
+    en: { subject: "Confirm your email address", body: "Hi {name}, confirm this address to finish setting up your Telzyra account.", button: "Confirm email", note: "The link works for 24 hours. If you did not create an account, ignore this message." },
+    az: { subject: "E-poçt ünvanınızı təsdiqləyin", body: "Salam, {name}. Telzyra hesabınızın qurulmasını tamamlamaq üçün bu ünvanı təsdiqləyin.", button: "E-poçtu təsdiqlə", note: "Link 24 saat işləyir. Hesabı siz yaratmamısınızsa, bu məktuba məhəl qoymayın." },
+    ru: { subject: "Подтвердите адрес эл. почты", body: "Здравствуйте, {name}! Подтвердите этот адрес, чтобы завершить настройку аккаунта Telzyra.", button: "Подтвердить адрес", note: "Ссылка действует 24 часа. Если вы не создавали аккаунт, просто проигнорируйте это письмо." },
+    tr: { subject: "E-posta adresinizi doğrulayın", body: "Merhaba {name}, Telzyra hesabınızın kurulumunu tamamlamak için bu adresi doğrulayın.", button: "E-postayı doğrula", note: "Bağlantı 24 saat geçerlidir. Hesabı siz oluşturmadıysanız bu mesajı dikkate almayın." },
+  },
+  reset: {
+    en: { subject: "Reset your Telzyra password", body: "Hi {name}, use the button below to choose a new password.", button: "Choose a new password", note: "The link works once, for 1 hour. If you did not ask for it, ignore this message: your password stays the same." },
+    az: { subject: "Telzyra şifrənizi bərpa edin", body: "Salam, {name}. Yeni şifrə təyin etmək üçün aşağıdakı düyməni basın.", button: "Yeni şifrə təyin et", note: "Link bir dəfə və 1 saat ərzində işləyir. Bunu siz istəməmisinizsə, məktuba məhəl qoymayın: şifrəniz dəyişməyəcək." },
+    ru: { subject: "Сброс пароля Telzyra", body: "Здравствуйте, {name}! Нажмите кнопку ниже, чтобы задать новый пароль.", button: "Задать новый пароль", note: "Ссылка одноразовая и действует 1 час. Если вы этого не запрашивали, проигнорируйте письмо: пароль не изменится." },
+    tr: { subject: "Telzyra şifrenizi sıfırlayın", body: "Merhaba {name}, yeni bir şifre belirlemek için aşağıdaki düğmeyi kullanın.", button: "Yeni şifre belirle", note: "Bağlantı tek kullanımlıktır ve 1 saat geçerlidir. Bunu siz istemediyseniz mesajı dikkate almayın: şifreniz değişmez." },
+  },
+  passwordChanged: {
+    en: { subject: "Your Telzyra password was changed", body: "Hi {name}, your password was just changed and other devices were logged out. If this was not you, reset your password now.", button: "Reset password" },
+    az: { subject: "Telzyra şifrəniz dəyişdirildi", body: "Salam, {name}. Şifrəniz indicə dəyişdirildi və digər cihazlardan çıxış edildi. Bunu siz etməmisinizsə, şifrənizi dərhal bərpa edin.", button: "Şifrəni bərpa et" },
+    ru: { subject: "Пароль Telzyra изменён", body: "Здравствуйте, {name}! Ваш пароль только что изменён, на других устройствах выполнен выход. Если это были не вы, сразу сбросьте пароль.", button: "Сбросить пароль" },
+    tr: { subject: "Telzyra şifreniz değiştirildi", body: "Merhaba {name}, şifreniz az önce değiştirildi ve diğer cihazlardaki oturumlar kapatıldı. Bunu siz yapmadıysanız şifrenizi hemen sıfırlayın.", button: "Şifreyi sıfırla" },
+  },
+  invite: {
+    en: { subject: "{inviter} invited you to {workspace} on Telzyra", body: "{inviter} invited you to work together in the {workspace} workspace. Log in or sign up with this email address to accept.", button: "Accept invitation", note: "The invitation is valid for 7 days." },
+    az: { subject: "{inviter} sizi Telzyra-da “{workspace}” iş sahəsinə dəvət edir", body: "{inviter} sizi “{workspace}” iş sahəsində birgə işləməyə dəvət edir. Qəbul etmək üçün bu e-poçt ünvanı ilə daxil olun və ya qeydiyyatdan keçin.", button: "Dəvəti qəbul et", note: "Dəvət 7 gün etibarlıdır." },
+    ru: { subject: "{inviter} приглашает вас в «{workspace}» в Telzyra", body: "{inviter} приглашает вас работать вместе в пространстве «{workspace}». Чтобы принять приглашение, войдите или зарегистрируйтесь с этим адресом.", button: "Принять приглашение", note: "Приглашение действует 7 дней." },
+    tr: { subject: "{inviter} sizi Telzyra'da “{workspace}” çalışma alanına davet etti", body: "{inviter} sizi “{workspace}” çalışma alanında birlikte çalışmaya davet etti. Kabul etmek için bu e-posta adresiyle giriş yapın veya kaydolun.", button: "Daveti kabul et", note: "Davet 7 gün geçerlidir." },
+  },
+  workflowFailed: {
+    en: { subject: "Workflow failed: {workflow}", body: "Your workflow “{workflow}” failed at step “{step}” ({code}). Open it to see the details.", button: "Open workflow", note: "At most one message per workflow per day. You can turn these off in Settings." },
+    az: { subject: "İş axını uğursuz oldu: {workflow}", body: "“{workflow}” iş axını “{step}” addımında uğursuz oldu ({code}). Təfərrüatlar üçün onu açın.", button: "İş axınını aç", note: "Hər iş axını üçün gündə ən çoxu bir məktub göndərilir. Parametrlərdə söndürə bilərsiniz." },
+    ru: { subject: "Сбой процесса: {workflow}", body: "Процесс «{workflow}» завершился ошибкой на шаге «{step}» ({code}). Откройте его, чтобы увидеть подробности.", button: "Открыть процесс", note: "Не более одного письма в день на процесс. Отключить можно в настройках." },
+    tr: { subject: "İş akışı başarısız oldu: {workflow}", body: "“{workflow}” iş akışınız “{step}” adımında başarısız oldu ({code}). Ayrıntılar için açın.", button: "İş akışını aç", note: "Her iş akışı için günde en fazla bir mesaj gönderilir. Ayarlardan kapatabilirsiniz." },
+  },
+  usageLimit: {
+    en: { subject: "Monthly limit reached", body: "The {workspace} workspace has used all {limit} operations of its plan this month. Workflows stop until next month or an upgrade.", button: "View plans" },
+    az: { subject: "Aylıq limit dolub", body: "“{workspace}” iş sahəsi bu ay planındakı bütün {limit} əməliyyatdan istifadə edib. İş axınları növbəti aya və ya plan yüksəldilənə qədər dayanır.", button: "Planlara bax" },
+    ru: { subject: "Месячный лимит исчерпан", body: "Пространство «{workspace}» израсходовало все операции тарифа за месяц ({limit}). Процессы остановлены до следующего месяца или смены тарифа.", button: "Посмотреть тарифы" },
+    tr: { subject: "Aylık sınıra ulaşıldı", body: "“{workspace}” çalışma alanı bu ay planındaki {limit} işlemin tamamını kullandı. İş akışları gelecek aya veya plan yükseltilene kadar durur.", button: "Planları gör" },
+  },
+  message: {
+    en: { subject: "{subject}", body: "{text}", note: "Sent by a workflow in the {workspace} workspace." },
+    az: { subject: "{subject}", body: "{text}", note: "“{workspace}” iş sahəsindəki iş axını tərəfindən göndərilib." },
+    ru: { subject: "{subject}", body: "{text}", note: "Отправлено процессом из пространства «{workspace}»." },
+    tr: { subject: "{subject}", body: "{text}", note: "“{workspace}” çalışma alanındaki bir iş akışı tarafından gönderildi." },
+  },
+} satisfies Record<string, Record<Locale, Copy>>;
+
+export type TemplateId = keyof typeof COPY;
+
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const fill = (s: string, vars: Record<string, string>, map = (v: string) => v) => s.replace(/\{(\w+)\}/g, (_m, k: string) => map(vars[k] ?? ""));
+
+export const asLocale = (v: unknown): Locale => (LOCALES.includes(v as Locale) ? (v as Locale) : "en");
+
+/** Absolute link into the web app; English has no locale prefix. */
+export function appLink(locale: Locale, path: string) {
+  return `${env.APP_URL.replace(/\/+$/, "")}${locale === "en" ? "" : `/${locale}`}${path}`;
+}
+
+export function renderEmail(id: TemplateId, localeInput: string, vars: Record<string, string>, link?: string) {
+  const locale = asLocale(localeInput);
+  const c: Copy = COPY[id][locale];
+  const subject = fill(c.subject, vars).replace(/[\r\n]+/g, " ").slice(0, 200);
+  const text = [fill(c.body, vars), link, c.note && fill(c.note, vars), "Telzyra"].filter(Boolean).join("\n\n");
+  const p = (s: string, style = "") => `<p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#1f2433;${style}">${fill(s, vars, esc).replace(/\n/g, "<br>")}</p>`;
+  const html = `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"></head><body style="margin:0;background:#f6f7fb;padding:32px 16px;font-family:Inter,Segoe UI,Arial,sans-serif"><div style="max-width:480px;margin:0 auto;background:#fff;border:1px solid #e6e8f0;border-radius:16px;padding:32px"><p style="margin:0 0 24px;font-size:18px;font-weight:600;color:#0c0f2c">Telzyra</p>${p(c.body)}${link && c.button ? `<p style="margin:0 0 20px"><a href="${esc(link)}" style="display:inline-block;background:#0c0f2c;color:#fff;text-decoration:none;font-size:15px;font-weight:500;padding:12px 20px;border-radius:8px">${esc(c.button)}</a></p>` : ""}${c.note ? p(c.note, "font-size:13px;color:#6b7085;margin:0") : ""}</div></body></html>`;
+  return { subject, text, html };
+}
