@@ -88,11 +88,11 @@ test("forgotten password: same answer for unknown addresses, link works once", a
   await expect(p.getByRole("status")).toContainText("If an account exists");
   expect((await mail("nobody@example.com")).count).toBe(0);
 
-  await p.goto("/forgot-password");
-  await p.getByRole("textbox", { name: "Work email" }).fill(email);
-  await p.getByRole("button", { name: "Send link" }).click();
-  await expect(p.getByRole("status")).toContainText("If an account exists");
-  const link = await linkFrom(email, "bərpa"); // the user chose Azerbaijani for e-mails
+  await p.goto("/az/forgot-password");
+  await p.getByRole("textbox", { name: "İş e-poçtu" }).fill(email);
+  await p.getByRole("button", { name: "Linki göndər" }).click();
+  await expect(p.getByRole("status")).toBeVisible();
+  const link = await linkFrom(email, "bərpa"); // the e-mail is in the language of the page
   expect(link).toContain("/az/reset-password#token=");
   await p.goto(link);
   await p.getByLabel("Şifrə", { exact: true }).fill("third-horse-battery-3");

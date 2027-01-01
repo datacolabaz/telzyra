@@ -17,6 +17,7 @@ export default async function ResetPasswordPage() {
       <p className="mb-6 mt-1.5 text-sm text-ink-500">{t("reset.description")}</p>
       <ResetForm
         apiUrl={SITE.publicApiUrl}
+        locale={locale}
         errors={errors}
         loginHref={localizedPath(locale, "/login")}
         forgotHref={localizedPath(locale, "/forgot-password")}

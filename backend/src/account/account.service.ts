@@ -23,8 +23,10 @@ type Purpose = keyof typeof LINK;
 const MAX_LINKS_PER_HOUR = 5;
 
 const password = z.string().min(1, "required").min(PASSWORD_MIN, "passwordMin").max(PASSWORD_MAX);
-const emailSchema = z.object({ email: z.string().trim().toLowerCase().min(1, "required").max(254).email("email") });
-const resetSchema = z.object({ token: z.string().min(20).max(100), password });
+/** Language of the page the request came from; anything else falls back to the account's language. */
+const pageLocale = z.enum(LOCALES).optional().catch(undefined);
+const emailSchema = z.object({ email: z.string().trim().toLowerCase().min(1, "required").max(254).email("email"), locale: pageLocale });
+const resetSchema = z.object({ token: z.string().min(20).max(100), password, locale: pageLocale });
 const changeSchema = z.object({ currentPassword: z.string().max(PASSWORD_MAX).default(""), password });
 const profileSchema = z.object({
   name: z.string().trim().min(1, "required").min(2, "nameMin").max(120).optional(),
@@ -94,25 +96,25 @@ export class AccountService {
 
   /** The answer is the same whether or not the address has an account, and it does not wait for the e-mail. */
   async requestReset(input: unknown, req?: Request) {
-    const { email } = parseOrThrow(emailSchema, input);
+    const { email, locale } = parseOrThrow(emailSchema, input);
     if (!this.mailer.enabled) throw new AppError(503, "email.unavailable");
     const send = async () => {
       const user = await this.db.user.findUnique({ where: { email } });
       if (!user) return;
-      await this.sendLink(user, "PASSWORD_RESET");
+      await this.sendLink({ ...user, locale: locale ?? user.locale }, "PASSWORD_RESET");
       await this.audit.record({ action: "auth.password_reset_requested", actorUserId: user.id }, req);
     };
     this.background(send());
   }
 
   async resetPassword(input: unknown, req?: Request) {
-    const { token, password: next } = parseOrThrow(resetSchema, input);
+    const { token, password: next, locale } = parseOrThrow(resetSchema, input);
     const passwordHash = await hashPassword(next);
     const user = await this.redeem(token, "PASSWORD_RESET");
     // Receiving the link proves that the address belongs to the user.
     await this.setPassword(user.id, passwordHash, { emailVerifiedAt: user.emailVerifiedAt ?? new Date() });
     await this.audit.record({ action: "auth.password_reset", actorUserId: user.id }, req);
-    this.passwordChanged(user);
+    this.passwordChanged({ ...user, locale: locale ?? user.locale });
   }
 
   async changePassword(ctx: AuthContext, input: unknown, req?: Request) {

@@ -63,6 +63,13 @@ describe("renderEmail", () => {
     expect(m.subject).not.toMatch(/[\r\n]/);
     expect(m.subject).toContain("İş axını uğursuz oldu");
   });
+  it("shows the link as text below the button, in every language", () => {
+    for (const locale of ["en", "az", "ru", "tr"]) {
+      const m = renderEmail("verify", locale, { name: "A" }, "https://telzyra.com/verify-email#token=abc");
+      expect(m.html.match(/https:\/\/telzyra\.com\/verify-email#token=abc/g)).toHaveLength(3); // button, link, link text
+      expect(m.html + m.subject + m.text).not.toMatch(/[{}]/);
+    }
+  });
   it("does not expand placeholders that come from values", () => {
     expect(renderEmail("message", "en", { subject: "{workspace}", text: "{subject}", workspace: "W" }).text).toContain("{subject}");
   });

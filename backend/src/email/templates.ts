@@ -49,6 +49,13 @@ const COPY = {
   },
 } satisfies Record<string, Record<Locale, Copy>>;
 
+const FALLBACK: Record<Locale, string> = {
+  en: "If the button does not work, open this link:",
+  az: "Düymə işləmirsə, bu linki açın:",
+  ru: "Если кнопка не работает, откройте эту ссылку:",
+  tr: "Düğme çalışmıyorsa bu bağlantıyı açın:",
+};
+
 export type TemplateId = keyof typeof COPY;
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -67,6 +74,11 @@ export function renderEmail(id: TemplateId, localeInput: string, vars: Record<st
   const subject = fill(c.subject, vars).replace(/[\r\n]+/g, " ").slice(0, 200);
   const text = [fill(c.body, vars), link, c.note && fill(c.note, vars), "Telzyra"].filter(Boolean).join("\n\n");
   const p = (s: string, style = "") => `<p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#1f2433;${style}">${fill(s, vars, esc).replace(/\n/g, "<br>")}</p>`;
-  const html = `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"></head><body style="margin:0;background:#f6f7fb;padding:32px 16px;font-family:Inter,Segoe UI,Arial,sans-serif"><div style="max-width:480px;margin:0 auto;background:#fff;border:1px solid #e6e8f0;border-radius:16px;padding:32px"><p style="margin:0 0 24px;font-size:18px;font-weight:600;color:#0c0f2c">Telzyra</p>${p(c.body)}${link && c.button ? `<p style="margin:0 0 20px"><a href="${esc(link)}" style="display:inline-block;background:#0c0f2c;color:#fff;text-decoration:none;font-size:15px;font-weight:500;padding:12px 20px;border-radius:8px">${esc(c.button)}</a></p>` : ""}${c.note ? p(c.note, "font-size:13px;color:#6b7085;margin:0") : ""}</div></body></html>`;
+  const button = link && c.button ? `<p style="margin:0 0 20px"><a href="${esc(link)}" style="display:inline-block;background:#0c0f2c;color:#fff;text-decoration:none;font-size:15px;font-weight:500;padding:12px 20px;border-radius:8px">${esc(c.button)}</a></p>` : "";
+  // Some mail apps block or restyle buttons: the address is also there as plain text.
+  const fallback = button ? `<p style="margin:20px 0 0;padding-top:20px;border-top:1px solid #e6e8f0;font-size:12px;line-height:1.6;color:#6b7085">${esc(FALLBACK[locale])}<br><a href="${esc(link!)}" style="color:#3b3f8f;word-break:break-all">${esc(link!)}</a></p>` : "";
+  // Shown next to the subject in the inbox list.
+  const preview = `<div style="display:none;max-height:0;overflow:hidden">${fill(c.body, vars, esc).slice(0, 400)}</div>`;
+  const html = `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${esc(subject)}</title></head><body style="margin:0;background:#f6f7fb;padding:32px 16px;font-family:Inter,Segoe UI,Arial,sans-serif">${preview}<div style="max-width:480px;margin:0 auto;background:#fff;border:1px solid #e6e8f0;border-radius:16px;padding:32px"><p style="margin:0 0 24px;font-size:18px;font-weight:600;color:#0c0f2c">Telzyra</p>${p(c.body)}${button}${c.note ? p(c.note, "font-size:13px;color:#6b7085;margin:0") : ""}${fallback}</div></body></html>`;
   return { subject, text, html };
 }

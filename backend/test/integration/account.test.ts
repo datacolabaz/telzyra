@@ -52,6 +52,24 @@ describe("password reset", () => {
     expect((await reset("another-pass-10")).status).toBe(400);
   });
 
+  it("writes in the language of the page; an unknown language falls back to the account's", async () => {
+    const a = await signUp(h.app);
+    const email = await emailOf(a.userId);
+    const forgot = async (locale?: string) => {
+      expect((await request(h.app).post("/v1/auth/forgot-password").send({ email, locale })).status).toBe(204);
+      await settle();
+      return mailer.sent.at(-1)!;
+    };
+    expect((await forgot("xx")).subject).toBe("Reset your Telzyra password");
+    const mail = await forgot("az");
+    expect(mail.subject).toBe("Telzyra şifrənizi bərpa edin");
+    expect(mail.text).toContain("/az/reset-password#token=");
+    expect((await request(h.app).post("/v1/auth/reset-password").send({ token: mailer.token(email), password: "brand-new-pass-9", locale: "az" })).status).toBe(204);
+    await settle();
+    expect(mailer.sent.at(-1)!.subject).toBe("Telzyra şifrəniz dəyişdirildi");
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: a.userId } })).locale).toBe("en");
+  });
+
   it("answers the same for unknown addresses and sends nothing", async () => {
     const res = await request(h.app).post("/v1/auth/forgot-password").send({ email: "nobody@example.com" });
     await settle();

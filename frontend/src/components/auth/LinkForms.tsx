@@ -7,6 +7,8 @@ import { interpolate } from "@/i18n/translator";
 
 interface Common {
   apiUrl: string;
+  /** Language of the page, so that the e-mails match it. */
+  locale?: string;
   /** validation.json for the current locale, keyed by error code. */
   errors: Record<string, string>;
 }
@@ -35,7 +37,7 @@ export function Alert({ code, errors }: { code: string; errors: Record<string, s
 
 export const input = "mt-1.5 block h-11 w-full rounded-lg border border-ink-200 bg-white px-3 text-base text-ink-950 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 sm:h-10 sm:text-sm";
 
-export function ForgotForm({ apiUrl, errors, labels }: Common & { labels: { email: string; submit: string; sent: string } }) {
+export function ForgotForm({ apiUrl, locale, errors, labels }: Common & { labels: { email: string; submit: string; sent: string } }) {
   const [state, setState] = useState<{ busy?: boolean; sent?: boolean; error?: string }>({});
   if (state.sent) return <p role="status" className="rounded-lg bg-go-50 p-3 text-sm leading-relaxed text-ink-900">{labels.sent}</p>;
   return (
@@ -43,7 +45,7 @@ export function ForgotForm({ apiUrl, errors, labels }: Common & { labels: { emai
       e.preventDefault();
       const email = String(new FormData(e.currentTarget).get("email") ?? "");
       setState({ busy: true });
-      const error = await post(apiUrl, "forgot-password", { email });
+      const error = await post(apiUrl, "forgot-password", { email, locale });
       setState(error ? { error } : { sent: true });
     }}>
       {state.error && <Alert code={state.error} errors={errors} />}
@@ -53,7 +55,7 @@ export function ForgotForm({ apiUrl, errors, labels }: Common & { labels: { emai
   );
 }
 
-export function ResetForm({ apiUrl, errors, loginHref, forgotHref, labels }: Common & { loginHref: string; forgotHref: string; labels: { password: string; hint: string; submit: string; done: string; login: string; again: string } }) {
+export function ResetForm({ apiUrl, locale, errors, loginHref, forgotHref, labels }: Common & { loginHref: string; forgotHref: string; labels: { password: string; hint: string; submit: string; done: string; login: string; again: string } }) {
   const [token, setToken] = useState<string | null>(null);
   const [state, setState] = useState<{ busy?: boolean; done?: boolean; error?: string }>({});
   useEffect(() => {
@@ -82,7 +84,7 @@ export function ResetForm({ apiUrl, errors, loginHref, forgotHref, labels }: Com
       e.preventDefault();
       const password = String(new FormData(e.currentTarget).get("password") ?? "");
       setState({ busy: true });
-      const error = await post(apiUrl, "reset-password", { token, password });
+      const error = await post(apiUrl, "reset-password", { token, password, locale });
       setState(error ? { error } : { done: true });
     }}>
       {state.error && <Alert code={state.error} errors={errors} />}
